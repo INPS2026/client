@@ -1,0 +1,160 @@
+'use client'
+
+import { useState } from 'react'
+import { Topbar } from '@/components/dashboard/topbar'
+import { staff } from '@/lib/mock-data'
+import { roleLabels, roleColors } from '@/lib/auth-context'
+import { Input } from '@/components/ui/input'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Search, UserPlus, Mail, Phone } from 'lucide-react'
+import { cn } from '@/lib/utils'
+import type { Role } from '@/lib/mock-data'
+
+const statusColors = {
+  active: 'bg-emerald-100 text-emerald-700',
+  'on-leave': 'bg-amber-100 text-amber-700',
+  inactive: 'bg-slate-100 text-slate-600',
+}
+
+export default function StaffPage() {
+  const [search, setSearch] = useState('')
+  const [roleFilter, setRoleFilter] = useState<Role | 'All'>('All')
+  const [selected, setSelected] = useState<string | null>(null)
+
+  const roles: (Role | 'All')[] = ['All', 'HEAD_TEACHER', 'ADMIN', 'CLASS_TEACHER', 'SUBJECT_TEACHER', 'BURSARY', 'STOREKEEPER', 'SUPPORT']
+
+  const filtered = staff.filter(s => {
+    const matchSearch = s.name.toLowerCase().includes(search.toLowerCase()) ||
+      s.email.toLowerCase().includes(search.toLowerCase())
+    const matchRole = roleFilter === 'All' || s.role === roleFilter
+    return matchSearch && matchRole
+  })
+
+  const selectedStaff = selected ? staff.find(s => s.id === selected) : null
+
+  return (
+    <div className="flex flex-col h-full">
+      <Topbar title="Staff Management" subtitle={`${staff.length} staff members`} />
+
+      <div className="flex flex-1 overflow-hidden">
+        <div className="flex flex-col flex-1 overflow-hidden p-6 gap-4">
+          {/* Toolbar */}
+          <div className="flex items-center gap-3 flex-wrap">
+            <div className="relative flex-1 min-w-48">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <Input
+                placeholder="Search staff..."
+                value={search}
+                onChange={e => setSearch(e.target.value)}
+                className="pl-9"
+              />
+            </div>
+            <Button size="sm" className="gap-2 bg-primary text-primary-foreground hover:bg-primary/90">
+              <UserPlus className="w-4 h-4" /> Add Staff
+            </Button>
+          </div>
+
+          {/* Role filter chips */}
+          <div className="flex gap-2 flex-wrap">
+            {roles.map(r => (
+              <button
+                key={r}
+                onClick={() => setRoleFilter(r)}
+                className={cn(
+                  'px-3 py-1 text-xs rounded-full border transition-colors font-medium',
+                  roleFilter === r
+                    ? 'bg-primary text-primary-foreground border-primary'
+                    : 'border-border text-muted-foreground hover:border-primary hover:text-primary'
+                )}
+              >
+                {r === 'All' ? 'All Roles' : roleLabels[r]}
+              </button>
+            ))}
+          </div>
+
+          {/* Cards grid */}
+          <div className="flex-1 overflow-auto">
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+              {filtered.map(s => (
+                <button
+                  key={s.id}
+                  onClick={() => setSelected(s.id === selected ? null : s.id)}
+                  className={cn(
+                    'text-left bg-card border rounded-xl p-4 flex flex-col gap-3 transition-all hover:shadow-md',
+                    selected === s.id ? 'border-primary ring-1 ring-primary' : 'border-border'
+                  )}
+                >
+                  <div className="flex items-start gap-3">
+                    <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary text-sm font-bold shrink-0">
+                      {s.name.split(' ').map(n => n[0]).join('').slice(1, 3)}
+                    </div>
+                    <div className="flex-1 overflow-hidden">
+                      <p className="text-sm font-semibold text-foreground truncate">{s.name}</p>
+                      <Badge className={cn('text-xs mt-1', roleColors[s.role])}>{roleLabels[s.role]}</Badge>
+                    </div>
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <Mail className="w-3 h-3 shrink-0" />
+                      <span className="truncate">{s.email}</span>
+                    </div>
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <Phone className="w-3 h-3 shrink-0" />
+                      <span>{s.phone}</span>
+                    </div>
+                    {s.className && <p className="text-xs text-muted-foreground">Class: {s.className}</p>}
+                    {s.subject && <p className="text-xs text-muted-foreground">Subject: {s.subject}</p>}
+                  </div>
+                  <Badge className={cn('text-xs self-start capitalize', statusColors[s.status])}>{s.status}</Badge>
+                </button>
+              ))}
+              {filtered.length === 0 && (
+                <div className="col-span-full py-16 text-center text-muted-foreground">No staff found.</div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Detail panel */}
+        {selectedStaff && (
+          <aside className="w-72 border-l border-border bg-card p-5 overflow-y-auto shrink-0">
+            <div className="flex flex-col items-center gap-3 mb-6">
+              <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center text-primary text-xl font-bold">
+                {selectedStaff.name.split(' ').map(n => n[0]).join('').slice(1, 3)}
+              </div>
+              <div className="text-center">
+                <p className="font-semibold text-foreground">{selectedStaff.name}</p>
+                <Badge className={cn('text-xs mt-1', roleColors[selectedStaff.role])}>{roleLabels[selectedStaff.role]}</Badge>
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-3 text-sm">
+              {[
+                { label: 'Staff ID', value: selectedStaff.id },
+                { label: 'Email', value: selectedStaff.email },
+                { label: 'Phone', value: selectedStaff.phone },
+                ...(selectedStaff.subject ? [{ label: 'Subject', value: selectedStaff.subject }] : []),
+                ...(selectedStaff.className ? [{ label: 'Class', value: selectedStaff.className }] : []),
+                { label: 'Join Date', value: new Date(selectedStaff.joinDate).toLocaleDateString('en-GB') },
+                { label: 'Status', value: selectedStaff.status.replace('-', ' ') },
+              ].map(f => (
+                <div key={f.label} className="flex flex-col gap-0.5">
+                  <span className="text-xs text-muted-foreground">{f.label}</span>
+                  <span className="text-foreground font-medium capitalize">{f.value}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex flex-col gap-2 mt-6">
+              <Button size="sm" variant="outline" className="w-full">Edit Profile</Button>
+              <Button size="sm" variant="outline" className={cn('w-full', selectedStaff.status === 'active' ? 'text-amber-600 border-amber-200' : 'text-emerald-600 border-emerald-200')}>
+                {selectedStaff.status === 'active' ? 'Mark On Leave' : 'Mark Active'}
+              </Button>
+            </div>
+          </aside>
+        )}
+      </div>
+    </div>
+  )
+}
