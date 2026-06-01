@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useStaffAuth } from '@/lib/auth-context'
 import { Sidebar } from '@/components/dashboard/sidebar'
@@ -8,12 +8,19 @@ import { Sidebar } from '@/components/dashboard/sidebar'
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { user } = useStaffAuth()
   const router   = useRouter()
+  // Delay redirect until after sessionStorage hydration (one tick)
+  const [hydrated, setHydrated] = useState(false)
 
   useEffect(() => {
-    if (!user) router.replace('/login')
-  }, [user, router])
+    setHydrated(true)
+  }, [])
 
-  if (!user) return null
+  useEffect(() => {
+    if (hydrated && !user) router.replace('/login')
+  }, [hydrated, user, router])
+
+  // Show nothing until hydrated to avoid flash
+  if (!hydrated || !user) return null
 
   return (
     <div className="flex h-screen overflow-hidden bg-background">

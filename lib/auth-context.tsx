@@ -1,7 +1,9 @@
 'use client'
 
-import { createContext, useContext, useState, type ReactNode } from 'react'
+import { createContext, useContext, useState, useEffect, type ReactNode } from 'react'
 import { staff, type StaffUser, type Role } from '@/lib/mock-data'
+
+const SESSION_KEY = 'greenleaf_staff_user'
 
 export const roleLabels: Record<Role, string> = {
   CLASS_TEACHER:   'Class Teacher',
@@ -45,15 +47,37 @@ const StaffAuthContext = createContext<StaffAuthContextValue | null>(null)
 export function StaffAuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<StaffUser | null>(null)
 
+  // Restore session on mount
+  useEffect(() => {
+    try {
+      const stored = sessionStorage.getItem(SESSION_KEY)
+      if (stored) {
+        const parsed: StaffUser = JSON.parse(stored)
+        // Re-validate against mock data so stale/invalid sessions are rejected
+        const valid = staff.find(s => s.id === parsed.id && s.email === parsed.email)
+        if (valid) setUser(valid)
+      }
+    } catch {
+      sessionStorage.removeItem(SESSION_KEY)
+    }
+  }, [])
+
   function login(email: string, password: string): boolean {
     const found = staff.find(
       s => s.email.toLowerCase() === email.toLowerCase() && s.password === password
     )
-    if (found) { setUser(found); return true }
+    if (found) {
+      setUser(found)
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify(found))
+      return true
+    }
     return false
   }
 
-  function logout() { setUser(null) }
+  function logout() {
+    setUser(null)
+    sessionStorage.removeItem(SESSION_KEY)
+  }
 
   return (
     <StaffAuthContext.Provider value={{ user, login, logout }}>

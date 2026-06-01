@@ -61,13 +61,19 @@ export default function ParentDashboard() {
   const { parent, logout } = useParentAuth()
   const router             = useRouter()
   const [selectedChildId, setSelectedChildId] = useState<string>('')
+  const [hydrated, setHydrated] = useState(false)
 
   useEffect(() => {
+    setHydrated(true)
+  }, [])
+
+  useEffect(() => {
+    if (!hydrated) return
     if (!parent) { router.replace('/parent/login'); return }
     if (parent.childIds.length > 0) setSelectedChildId(parent.childIds[0])
-  }, [parent, router])
+  }, [hydrated, parent, router])
 
-  if (!parent) return null
+  if (!hydrated || !parent) return null
 
   const childStudents = students.filter(s => parent.childIds.includes(s.id))
   const child: Student | undefined = childStudents.find(s => s.id === selectedChildId) ?? childStudents[0]

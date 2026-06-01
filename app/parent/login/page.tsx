@@ -38,10 +38,19 @@ export default function ParentLoginPage() {
     }
   }
 
-  function fillDemo(email: string, password: string) {
+  async function fillDemo(email: string, password: string) {
     setEmail(email)
     setPassword(password)
     setError('')
+    setLoading(true)
+    await new Promise(r => setTimeout(r, 500))
+    const ok = login(email, password)
+    setLoading(false)
+    if (ok) {
+      router.push('/parent/dashboard')
+    } else {
+      setError('Demo login failed. Please try again.')
+    }
   }
 
   return (
