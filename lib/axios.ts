@@ -1,6 +1,6 @@
 'use client';
 
-import { refreshStaffToken } from '@/services/api/auth/auth.service';
+import { refreshStaffToken } from '@/services/api/admin/auth/auth.service';
 import TokenService from '@/services/token-service';
 import axios, { AxiosRequestConfig } from 'axios';
 

@@ -8,17 +8,17 @@ export const useStaffLoginMutation = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationKey: ['staff-login'],
+    mutationKey: ['staff_login'],
     mutationFn: staffLogin,
     onSuccess() {
-      queryClient.invalidateQueries({ queryKey: ['current-staff'] });
+      queryClient.invalidateQueries({ queryKey: ['current_staff'] });
     },
   });
 };
 
 export const useCurrentStaff = () => {
   return useQuery({
-    queryKey: ['current-staff'],
+    queryKey: ['current_staff'],
     queryFn: getCurrentStaff,
     enabled: !!TokenService.getAccessToken(),
   });

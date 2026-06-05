@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Leaf, Eye, EyeOff, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
 import TokenService from '@/services/token-service';
-import { useStaffLoginMutation } from '@/services/api/auth/auth.hook';
+import { useStaffLoginMutation } from '@/services/api/admin/auth/auth.hook';
 
 const DEMO_ACCOUNTS = [
   {

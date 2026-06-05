@@ -9,13 +9,13 @@ import {
 } from 'react';
 import { type Role } from '@/lib/mock-data';
 import TokenService from '@/services/token-service';
-import { useCurrentStaff } from '@/services/api/auth/auth.hook';
+import { useCurrentStaff } from '@/services/api/admin/auth/auth.hook';
 import {
   QueryObserverResult,
   RefetchOptions,
   useQueryClient,
 } from '@tanstack/react-query';
-import { Staff } from '@/services/api/auth/types';
+import { Staff } from '@/services/api/admin/auth/types';
 
 export const roleLabels: Record<Role, string> = {
   CLASS_TEACHER: 'Class Teacher',
