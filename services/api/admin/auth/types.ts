@@ -1,33 +1,35 @@
-export type AuthLoginFields = {
+import { Role } from '@/lib/mock-data';
+
+export interface AuthLoginFields {
   email: string;
   password: string;
-};
+}
 
-export type Staff = {
+export interface Staff {
   id: string;
   staffId: string;
   firstName: string;
   lastName: string;
   email: string;
-  role: 'ADMIN';
+  role: Role;
   status: 'ACTIVE' | 'INACTIVE';
-};
+}
 
-export type AuthLoginResponse = {
+export interface AuthLoginResponse {
   success: boolean;
   token: string;
   refreshToken: string;
-  role: 'ADMIN';
+  role: Role;
   user: Staff;
-};
+}
 
-export type AuthCurrentStaffResponse = {
+export interface AuthCurrentStaffResponse {
   success: boolean;
   data: Staff;
-};
+}
 
-export type RefreshStaffTokenResponse = {
+export interface RefreshStaffTokenResponse {
   success: boolean;
   token: string;
   refreshToken: string;
-};
+}

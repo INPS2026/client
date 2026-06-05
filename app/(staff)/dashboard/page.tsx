@@ -34,6 +34,7 @@ import {
 } from 'recharts';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
+import { useAllStaffsQuery } from '@/services/api/admin/staff/staff.hook';
 
 const PIE_COLORS = ['#2a9d8f', '#e9c46a', '#e76f51'];
 
@@ -48,7 +49,7 @@ export default function OverviewPage() {
   const feeBreakdown = getFeeBreakdown();
   const recentAnnouncements = announcements.slice(0, 3);
   const pendingStoreReqs = storeRequests.filter((r) => r.status === 'pending');
-
+  const { data: staffs } = useAllStaffsQuery();
   if (!user) return null;
 
   return (
@@ -71,7 +72,7 @@ export default function OverviewPage() {
           />
           <StatCard
             title="Total Staff"
-            value={stats.totalStaff}
+            value={staffs?.data.length ?? 0}
             sub="Across all roles"
             icon={UserCog}
             accent="violet"
