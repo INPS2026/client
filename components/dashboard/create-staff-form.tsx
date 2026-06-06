@@ -16,9 +16,9 @@ import {
 import { Textarea } from '../ui/textarea';
 import { toast } from 'sonner';
 import { UseMutateAsyncFunction } from '@tanstack/react-query';
-import { CreateStaffResponse, Staff } from '@/services/api/admin/staff/types';
+import { CreateStaffResponse, Staff } from '@/services/api/admin/staffs/types';
 import dayjs from 'dayjs';
-import { UpdateStaffArgs } from '@/services/api/admin/staff/staff.service';
+import { UpdateStaffArgs } from '@/services/api/admin/staffs/staff.service';
 
 const formSchema = z.object({
   firstName: z.string().min(1, { message: 'First name is required' }),

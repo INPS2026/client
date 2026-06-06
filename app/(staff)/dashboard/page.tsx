@@ -34,7 +34,7 @@ import {
 } from 'recharts';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
-import { useAllStaffsQuery } from '@/services/api/admin/staff/staff.hook';
+import { useAllStaffsQuery } from '@/services/api/admin/staffs/staff.hook';
 
 const PIE_COLORS = ['#2a9d8f', '#e9c46a', '#e76f51'];
 
