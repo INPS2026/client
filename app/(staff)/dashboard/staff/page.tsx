@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import { Topbar } from '@/components/dashboard/topbar';
-import { staff } from '@/lib/mock-data';
 import { roleLabels, roleColors } from '@/lib/auth-context';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -10,8 +9,21 @@ import { Button } from '@/components/ui/button';
 import { Search, UserPlus, Mail, Phone } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { Role } from '@/lib/mock-data';
-import { useAllStaffsQuery } from '@/services/api/admin/staff/staff.hook';
+import {
+  useAllStaffsQuery,
+  useCreateStaffMutation,
+} from '@/services/api/admin/staff/staff.hook';
 import { Staff } from '@/services/api/admin/staff/types';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { CreateStaffForm } from '@/components/dashboard/create-staff-form';
+import { toast } from 'sonner';
 
 const statusColors = {
   ACTIVE: 'bg-emerald-100 text-emerald-700',
@@ -25,6 +37,16 @@ export default function StaffPage() {
   const [selected, setSelected] = useState<string | null>(null);
   const { data: staffs } = useAllStaffsQuery();
   const [filteredStaffs, setFilteredStaffs] = useState<Staff[] | null>(null);
+  const [isOpen, setIsOpen] = useState(false);
+  const [isEdit, setIsEdit] = useState(false);
+  const [staff, setStaff] = useState<Staff | null>(null);
+
+  const {
+    mutateAsync: createStaff,
+    isPending,
+    isError,
+    error,
+  } = useCreateStaffMutation();
 
   const roles: (Role | 'All')[] = [
     'All',
@@ -51,6 +73,13 @@ export default function StaffPage() {
     setFilteredStaffs(filtered);
   }, [staffs, search, roleFilter]);
 
+  // show error when create staff fails
+  useEffect(() => {
+    if (isError) {
+      toast.error(error.message);
+    }
+  }, [isError, error]);
+
   const selectedStaff = selected
     ? staffs?.data.find((s) => s.staffId === selected)
     : null;
@@ -59,7 +88,7 @@ export default function StaffPage() {
     <div className="flex flex-col h-full">
       <Topbar
         title="Staff Management"
-        subtitle={`${staff.length} staff members`}
+        subtitle={`${staffs?.data.length} staff members`}
       />
 
       <div className="flex flex-1 overflow-hidden">
@@ -78,6 +107,8 @@ export default function StaffPage() {
             <Button
               size="sm"
               className="gap-2 bg-primary text-primary-foreground hover:bg-primary/90"
+              onClick={() => setIsOpen(true)}
+              disabled={isOpen}
             >
               <UserPlus className="w-4 h-4" /> Add Staff
             </Button>
@@ -229,6 +260,29 @@ export default function StaffPage() {
           </aside>
         )}
       </div>
+
+      {/* Create/Edit Staff Modal */}
+      <Dialog open={isOpen} onOpenChange={setIsOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {isEdit ? 'Edit Staff' : 'Create New Staff'}
+            </DialogTitle>
+            <DialogDescription>
+              {isEdit ? 'Edit the staff details' : 'Create a new staff account'}
+            </DialogDescription>
+          </DialogHeader>
+          <CreateStaffForm
+            closeForm={() => setIsOpen(false)}
+            create={createStaff}
+          />
+          <DialogFooter>
+            <Button type="submit" form="create-staff-form" disabled={isPending}>
+              {isEdit ? 'Update' : 'Create'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

@@ -19,3 +19,9 @@ export interface GetAllStaffsResponse {
     totalPages: number;
   };
 }
+
+export interface CreateStaffResponse {
+  success: boolean;
+  message: string;
+  data: Staff;
+}
