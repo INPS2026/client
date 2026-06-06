@@ -12,6 +12,8 @@ import type { Role } from '@/lib/mock-data';
 import {
   useAllStaffsQuery,
   useCreateStaffMutation,
+  useDeactivateStaff,
+  useReactivateStaff,
   useResetStaffPasswordMutation,
   useUpdateStaffMutation,
 } from '@/services/api/admin/staff/staff.hook';
@@ -56,6 +58,10 @@ export default function StaffPage() {
   } = useUpdateStaffMutation();
   const { mutateAsync: resetPassword, isPending: isResettingPassword } =
     useResetStaffPasswordMutation();
+  const { mutateAsync: deactivateStaff, isPending: isDeactivating } =
+    useDeactivateStaff();
+  const { mutateAsync: reactivateStaff, isPending: isReactivating } =
+    useReactivateStaff();
 
   const roles: (Role | 'All')[] = [
     'All',
@@ -108,6 +114,24 @@ export default function StaffPage() {
   const handleResetPassword = async (staffId: string) => {
     try {
       const response = await resetPassword(staffId);
+      if (response.success) {
+        toast.success(response.message);
+      }
+    } catch {}
+  };
+
+  const handleDeactivate = async (staffId: string) => {
+    try {
+      const response = await deactivateStaff(staffId);
+      if (response.success) {
+        toast.success(response.message);
+      }
+    } catch {}
+  };
+
+  const handleReactivate = async (staffId: string) => {
+    try {
+      const response = await reactivateStaff(staffId);
       if (response.success) {
         toast.success(response.message);
       }
@@ -278,20 +302,27 @@ export default function StaffPage() {
               >
                 Edit Profile
               </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                className={cn(
-                  'w-full',
-                  selectedStaff.status === 'ACTIVE'
-                    ? 'text-amber-600 border-amber-200'
-                    : 'text-emerald-600 border-emerald-200',
-                )}
-              >
-                {selectedStaff.status === 'ACTIVE'
-                  ? 'Mark On Leave'
-                  : 'Mark Active'}
-              </Button>
+              {selectedStaff.status === 'ACTIVE' ? (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => handleDeactivate(selectedStaff.staffId)}
+                  className="w-full text-amber-600 border-amber-200"
+                  disabled={isDeactivating}
+                >
+                  Mark On Leave
+                </Button>
+              ) : (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => handleReactivate(selectedStaff.staffId)}
+                  className="w-full text-emerald-600 border-emerald-200"
+                  disabled={isReactivating}
+                >
+                  Mark Active
+                </Button>
+              )}
               <Button
                 size="sm"
                 variant="outline"

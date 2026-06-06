@@ -38,7 +38,25 @@ export const resetStaffPassword = async (
     url: `/admin/staff/${staffId}/reset-password`,
     method: 'PATCH',
   });
-  console.log(response);
+  return response;
+};
 
+export const deactivateStaff = async (
+  staffId: string,
+): Promise<{ message: string; success: boolean }> => {
+  const response = await request({
+    url: `/admin/staff/${staffId}/deactivate`,
+    method: 'PATCH',
+  });
+  return response;
+};
+
+export const reactivateStaff = async (
+  staffId: string,
+): Promise<{ message: string; success: boolean }> => {
+  const response = await request({
+    url: `/admin/staff/${staffId}/reactivate`,
+    method: 'PATCH',
+  });
   return response;
 };
