@@ -12,6 +12,7 @@ import type { Role } from '@/lib/mock-data';
 import {
   useAllStaffsQuery,
   useCreateStaffMutation,
+  useResetStaffPasswordMutation,
   useUpdateStaffMutation,
 } from '@/services/api/admin/staff/staff.hook';
 import { Staff } from '@/services/api/admin/staff/types';
@@ -53,6 +54,8 @@ export default function StaffPage() {
     isError: isUpdateStaffError,
     error: updateStaffError,
   } = useUpdateStaffMutation();
+  const { mutateAsync: resetPassword, isPending: isResettingPassword } =
+    useResetStaffPasswordMutation();
 
   const roles: (Role | 'All')[] = [
     'All',
@@ -100,6 +103,15 @@ export default function StaffPage() {
   const closeForm = () => {
     setIsOpen(false);
     setIsEdit(null);
+  };
+
+  const handleResetPassword = async (staffId: string) => {
+    try {
+      const response = await resetPassword(staffId);
+      if (response.success) {
+        toast.success(response.message);
+      }
+    } catch {}
   };
 
   return (
@@ -279,6 +291,15 @@ export default function StaffPage() {
                 {selectedStaff.status === 'ACTIVE'
                   ? 'Mark On Leave'
                   : 'Mark Active'}
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                className="w-full text-red-600 border-red-200"
+                onClick={() => handleResetPassword(selectedStaff.staffId)}
+                disabled={isResettingPassword}
+              >
+                Reset Password
               </Button>
             </div>
           </aside>

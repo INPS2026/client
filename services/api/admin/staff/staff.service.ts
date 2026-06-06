@@ -30,3 +30,15 @@ export const updateStaff = async ({
   });
   return response;
 };
+
+export const resetStaffPassword = async (
+  staffId: string,
+): Promise<{ message: string; success: boolean }> => {
+  const response = await request({
+    url: `/admin/staff/${staffId}/reset-password`,
+    method: 'PATCH',
+  });
+  console.log(response);
+
+  return response;
+};

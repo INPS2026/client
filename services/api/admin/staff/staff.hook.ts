@@ -1,5 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { createStaff, getAllStaffs, updateStaff } from './staff.service';
+import {
+  createStaff,
+  getAllStaffs,
+  resetStaffPassword,
+  updateStaff,
+} from './staff.service';
 
 export const useAllStaffsQuery = () => {
   return useQuery({ queryKey: ['all_staffs'], queryFn: getAllStaffs });
@@ -26,5 +31,12 @@ export const useUpdateStaffMutation = () => {
     onSuccess() {
       queryClient.invalidateQueries({ queryKey: ['all_staffs'] });
     },
+  });
+};
+
+export const useResetStaffPasswordMutation = () => {
+  return useMutation({
+    mutationKey: ['reset_staff_password'],
+    mutationFn: resetStaffPassword,
   });
 };
