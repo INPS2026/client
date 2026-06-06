@@ -13,3 +13,20 @@ export const createStaff = async (
   const response = await request({ url: '/admin/staff', method: 'POST', data });
   return response;
 };
+
+export type UpdateStaffArgs = {
+  staffId: string;
+  data: CreateStaffFormData;
+};
+
+export const updateStaff = async ({
+  staffId,
+  data,
+}: UpdateStaffArgs): Promise<CreateStaffResponse> => {
+  const response = await request({
+    url: `/admin/staff/${staffId}`,
+    method: 'PATCH',
+    data,
+  });
+  return response;
+};

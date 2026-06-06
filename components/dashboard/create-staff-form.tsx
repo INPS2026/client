@@ -16,7 +16,9 @@ import {
 import { Textarea } from '../ui/textarea';
 import { toast } from 'sonner';
 import { UseMutateAsyncFunction } from '@tanstack/react-query';
-import { CreateStaffResponse } from '@/services/api/admin/staff/types';
+import { CreateStaffResponse, Staff } from '@/services/api/admin/staff/types';
+import dayjs from 'dayjs';
+import { UpdateStaffArgs } from '@/services/api/admin/staff/staff.service';
 
 const formSchema = z.object({
   firstName: z.string().min(1, { message: 'First name is required' }),
@@ -32,9 +34,33 @@ const formSchema = z.object({
 
 export type CreateStaffFormData = z.infer<typeof formSchema>;
 
+const getDefaults = (staff: Staff | null) => {
+  if (!staff) return undefined;
+
+  const defaults: Partial<CreateStaffFormData> = {};
+
+  const keys = Object.keys(staff).filter((key) =>
+    Object.keys(formSchema.shape).includes(key),
+  ) as Array<keyof CreateStaffFormData>;
+
+  const s = staff as unknown as Record<string, any>;
+
+  for (const key of keys) {
+    if (key === 'dateOfBirth') {
+      defaults[key] = dayjs(s[key]).format('YYYY-MM-DD');
+    } else {
+      defaults[key] = s[key] as any;
+    }
+  }
+
+  return defaults as CreateStaffFormData;
+};
+
 export const CreateStaffForm = ({
   closeForm,
   create,
+  staff,
+  update,
 }: {
   closeForm: () => void;
   create: UseMutateAsyncFunction<
@@ -42,10 +68,12 @@ export const CreateStaffForm = ({
     Error,
     CreateStaffFormData
   >;
+  update: UseMutateAsyncFunction<CreateStaffResponse, Error, UpdateStaffArgs>;
+  staff: Staff | null;
 }) => {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
+    defaultValues: getDefaults(staff) ?? {
       firstName: '',
       lastName: '',
       email: '',
@@ -59,14 +87,30 @@ export const CreateStaffForm = ({
   });
 
   const onSubmit = async (data: z.infer<typeof formSchema>) => {
-    try {
-      const response = await create(data);
-      if (response.success) {
-        toast.success(response.message);
-        form.reset();
-        closeForm();
-      }
-    } catch {}
+    if (staff) {
+      // Edit staff
+      try {
+        const response = await update({
+          staffId: staff.staffId,
+          data,
+        });
+        if (response.success) {
+          toast.success(response.message);
+          form.reset();
+          closeForm();
+        }
+      } catch {}
+    } else {
+      // Create staff
+      try {
+        const response = await create(data);
+        if (response.success) {
+          toast.success(response.message);
+          form.reset();
+          closeForm();
+        }
+      } catch {}
+    }
   };
 
   return (

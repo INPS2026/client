@@ -1,6 +1,7 @@
 import type { Staff as AuthStaff } from '../auth/types';
 
 export interface Staff extends Omit<AuthStaff, 'id'> {
+  secondaryRole?: 'CLASS_TEACHER' | 'SUBJECT_TEACHER';
   phone: string;
   gender: 'MALE' | 'FEMALE';
   dateOfBirth: string;

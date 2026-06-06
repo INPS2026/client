@@ -12,6 +12,7 @@ import type { Role } from '@/lib/mock-data';
 import {
   useAllStaffsQuery,
   useCreateStaffMutation,
+  useUpdateStaffMutation,
 } from '@/services/api/admin/staff/staff.hook';
 import { Staff } from '@/services/api/admin/staff/types';
 import {
@@ -38,8 +39,7 @@ export default function StaffPage() {
   const { data: staffs } = useAllStaffsQuery();
   const [filteredStaffs, setFilteredStaffs] = useState<Staff[] | null>(null);
   const [isOpen, setIsOpen] = useState(false);
-  const [isEdit, setIsEdit] = useState(false);
-  const [staff, setStaff] = useState<Staff | null>(null);
+  const [isEdit, setIsEdit] = useState<Staff | null>(null);
 
   const {
     mutateAsync: createStaff,
@@ -47,6 +47,12 @@ export default function StaffPage() {
     isError,
     error,
   } = useCreateStaffMutation();
+  const {
+    mutateAsync: updateStaff,
+    isPending: isUpdatingStaff,
+    isError: isUpdateStaffError,
+    error: updateStaffError,
+  } = useUpdateStaffMutation();
 
   const roles: (Role | 'All')[] = [
     'All',
@@ -83,6 +89,18 @@ export default function StaffPage() {
   const selectedStaff = selected
     ? staffs?.data.find((s) => s.staffId === selected)
     : null;
+
+  const openEdit = (staffId: string) => {
+    setIsEdit(
+      staffs?.data?.find((s) => s.staffId === selectedStaff?.staffId) ?? null,
+    );
+    setIsOpen(true);
+  };
+
+  const closeForm = () => {
+    setIsOpen(false);
+    setIsEdit(null);
+  };
 
   return (
     <div className="flex flex-col h-full">
@@ -239,7 +257,13 @@ export default function StaffPage() {
             </div>
 
             <div className="flex flex-col gap-2 mt-6">
-              <Button size="sm" variant="outline" className="w-full">
+              <Button
+                size="sm"
+                variant="outline"
+                className="w-full"
+                onClick={() => openEdit(selectedStaff.staffId)}
+                disabled={isOpen}
+              >
                 Edit Profile
               </Button>
               <Button
@@ -262,7 +286,16 @@ export default function StaffPage() {
       </div>
 
       {/* Create/Edit Staff Modal */}
-      <Dialog open={isOpen} onOpenChange={setIsOpen}>
+      <Dialog
+        open={isOpen}
+        onOpenChange={(open) => {
+          if (!open) {
+            closeForm();
+          } else {
+            setIsOpen(open);
+          }
+        }}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
@@ -273,11 +306,17 @@ export default function StaffPage() {
             </DialogDescription>
           </DialogHeader>
           <CreateStaffForm
-            closeForm={() => setIsOpen(false)}
+            closeForm={closeForm}
             create={createStaff}
+            update={updateStaff}
+            staff={isEdit}
           />
           <DialogFooter>
-            <Button type="submit" form="create-staff-form" disabled={isPending}>
+            <Button
+              type="submit"
+              form="create-staff-form"
+              disabled={isPending || isUpdatingStaff}
+            >
               {isEdit ? 'Update' : 'Create'}
             </Button>
           </DialogFooter>
