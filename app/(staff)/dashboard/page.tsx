@@ -35,6 +35,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { useAllStaffsQuery } from '@/services/api/admin/staffs/staff.hook';
+import { useStudents } from '@/services/api/admin/students/students.hook';
 
 const PIE_COLORS = ['#2a9d8f', '#e9c46a', '#e76f51'];
 
@@ -50,6 +51,7 @@ export default function OverviewPage() {
   const recentAnnouncements = announcements.slice(0, 3);
   const pendingStoreReqs = storeRequests.filter((r) => r.status === 'pending');
   const { data: staffs } = useAllStaffsQuery();
+  const { data: students } = useStudents();
   if (!user) return null;
 
   return (
@@ -64,8 +66,8 @@ export default function OverviewPage() {
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
           <StatCard
             title="Total Students"
-            value={stats.totalStudents}
-            sub="Active enrolments"
+            value={students?.data.length ?? 0}
+            sub="Active enrollments"
             icon={Users}
             accent="teal"
             trend={{ value: '3 new', up: true }}
