@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import {
   useStaffAuth,
   roleLabels,
@@ -22,10 +22,16 @@ import {
   Leaf,
   ChevronLeft,
   ChevronRight,
+  ChevronDownIcon,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { useState } from 'react';
+import {
+  Collapsible,
+  CollapsibleTrigger,
+  CollapsibleContent,
+} from '../ui/collapsible';
 
 const ALL_NAV = [
   {
@@ -33,57 +39,116 @@ const ALL_NAV = [
     label: 'Overview',
     icon: LayoutDashboard,
     href: '/dashboard',
+    items: [{ key: 'overview', label: 'Overview', href: '/dashboard' }],
   },
   {
     key: 'students',
     label: 'Students',
     icon: Users,
     href: '/dashboard/students',
+    items: [
+      {
+        key: 'all-students',
+        label: 'All Students',
+        href: '/dashboard/students',
+      },
+      {
+        key: 'results',
+        label: 'Results',
+        href: '/dashboard/students/results',
+      },
+    ],
   },
-  { key: 'staff', label: 'Staff', icon: UserCog, href: '/dashboard/staff' },
+  {
+    key: 'staff',
+    label: 'Staff',
+    icon: UserCog,
+    href: '/dashboard/staff',
+    items: [{ key: 'all-staff', label: 'All Staff', href: '/dashboard/staff' }],
+  },
   {
     key: 'attendance',
     label: 'Attendance',
     icon: CalendarCheck,
     href: '/dashboard/attendance',
+    items: [
+      { key: 'attendance', label: 'Attendance', href: '/dashboard/attendance' },
+    ],
   },
   {
     key: 'gradebook',
     label: 'Gradebook',
     icon: BookOpen,
     href: '/dashboard/gradebook',
+    items: [
+      { key: 'gradebook', label: 'Gradebook', href: '/dashboard/gradebook' },
+    ],
   },
   {
     key: 'timetable',
     label: 'Timetable',
     icon: CalendarDays,
     href: '/dashboard/timetable',
+    items: [
+      { key: 'timetable', label: 'Timetable', href: '/dashboard/timetable' },
+    ],
   },
-  { key: 'fees', label: 'Fees', icon: Wallet, href: '/dashboard/fees' },
-  { key: 'store', label: 'Store', icon: Package, href: '/dashboard/store' },
+  {
+    key: 'fees',
+    label: 'Fees',
+    icon: Wallet,
+    href: '/dashboard/fees',
+    items: [{ key: 'fees', label: 'Fees', href: '/dashboard/fees' }],
+  },
+  {
+    key: 'store',
+    label: 'Store',
+    icon: Package,
+    href: '/dashboard/store',
+    items: [{ key: 'store', label: 'Store', href: '/dashboard/store' }],
+  },
   {
     key: 'communication',
     label: 'Communication',
     icon: MessageSquare,
     href: '/dashboard/communication',
+    items: [
+      {
+        key: 'communication',
+        label: 'Communication',
+        href: '/dashboard/communication',
+      },
+    ],
   },
 ];
 
+function matchesNavHref(pathname: string, href: string) {
+  if (href === '/dashboard') return pathname === '/dashboard';
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+function getActiveNavHref(pathname: string, hrefs: string[]) {
+  const matches = hrefs.filter((href) => matchesNavHref(pathname, href));
+  if (matches.length === 0) return undefined;
+  return matches.sort((a, b) => b.length - a.length)[0];
+}
+
 export function Sidebar() {
-  const { user } = useStaffAuth();
+  const { user, logout } = useStaffAuth();
   const pathname = usePathname();
-  const router = useRouter();
   const [collapsed, setCollapsed] = useState(false);
-  const { logout } = useStaffAuth();
 
   if (!user) return null;
 
   const allowed = roleNav[user.role];
-  const navItems = ALL_NAV.filter((n) => allowed.includes(n.key));
+  const navItems = ALL_NAV.flatMap((group) => {
+    if (!allowed.includes(group.key)) return [];
+
+    return group;
+  });
 
   function handleLogout() {
     logout();
-    router.replace('/login');
   }
 
   return (
@@ -116,27 +181,51 @@ export function Sidebar() {
       </div>
 
       {/* Nav */}
-      <nav className="flex-1 px-2 py-4 flex flex-col gap-0.5 overflow-y-auto">
+      <nav className="flex-1 px-2 py-4 flex flex-col gap-3 overflow-y-auto">
         {navItems.map((item) => {
-          const active =
-            pathname === item.href ||
-            (item.href !== '/dashboard' && pathname.startsWith(item.href));
+          const siblingHrefs = item.items.map((subitem) => subitem.href);
+          const activeHref = getActiveNavHref(pathname, siblingHrefs);
+          const groupActive = activeHref !== undefined;
+
           return (
-            <Link
-              key={item.key}
-              href={item.href}
-              title={collapsed ? item.label : undefined}
-              className={cn(
-                'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors',
-                collapsed && 'justify-center px-0',
-                active
-                  ? 'bg-sidebar-accent text-sidebar-accent-foreground'
-                  : 'text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground',
-              )}
-            >
-              <item.icon className="w-4 h-4 shrink-0" />
-              {!collapsed && <span>{item.label}</span>}
-            </Link>
+            <Collapsible key={item.key} defaultOpen={item.key === 'overview'}>
+              <CollapsibleTrigger
+                className={cn(
+                  'flex items-center gap-3 w-full',
+                  groupActive
+                    ? 'text-sidebar-accent-foreground'
+                    : 'text-sidebar-foreground',
+                )}
+              >
+                <item.icon className="w-4 h-4 shrink-0" />
+                {!collapsed && (
+                  <span className="font-medium">{item.label}</span>
+                )}
+                <ChevronDownIcon className="w-4 h-4 shrink-0 ml-auto" />
+              </CollapsibleTrigger>
+              <CollapsibleContent>
+                {item.items.map((subitem) => {
+                  const isSubitemActive = activeHref === subitem.href;
+
+                  return (
+                    <Link
+                      key={subitem.key}
+                      href={subitem.href}
+                      title={collapsed ? subitem.label : undefined}
+                      className={cn(
+                        'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors',
+                        collapsed && 'justify-center px-0',
+                        isSubitemActive
+                          ? 'bg-sidebar-accent text-sidebar-accent-foreground'
+                          : 'text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground',
+                      )}
+                    >
+                      {subitem.label}
+                    </Link>
+                  );
+                })}
+              </CollapsibleContent>
+            </Collapsible>
           );
         })}
       </nav>
