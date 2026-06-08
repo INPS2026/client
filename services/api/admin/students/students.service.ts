@@ -1,5 +1,9 @@
 import { request } from '@/lib/axios';
-import { CreateStudentResponse, GetAllStudentsResponse } from './types';
+import {
+  CreateStudentResponse,
+  GetAllStudentsResponse,
+  GetStudentResultsResponse,
+} from './types';
 
 export const getAllStudents = async (): Promise<GetAllStudentsResponse> => {
   const response = await request({
@@ -36,3 +40,12 @@ export const updateStudent = async ({
   });
   return response;
 };
+
+export const getStudentResults =
+  async (): Promise<GetStudentResultsResponse> => {
+    const response = await request({
+      url: '/admin/students/results',
+      method: 'GET',
+    });
+    return response;
+  };

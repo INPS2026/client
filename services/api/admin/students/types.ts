@@ -91,3 +91,51 @@ export type CreateStudentResponse = {
   message: string;
   data: Student;
 };
+
+export interface Result {
+  subjectId: string;
+  staffId: string;
+  termId: string;
+  sessionId: string;
+  ca1Score: number;
+  ca2Score: number;
+  examScore: number;
+  total: number;
+  grade: string;
+  position: number;
+  overallPosition: number;
+  classAverage: null;
+  subjectTeacherRemark: string;
+  classTeacherRemark: string;
+  headTeacherRemark: string;
+  isVerified: boolean;
+  verifiedById: null;
+  verifiedAt: Date;
+  createdAt: Date;
+  updatedAt: Date;
+  student: {
+    admissionNumber: string;
+    firstName: string;
+    lastName: string;
+  };
+  subject: {
+    subjectName: string;
+    subjectCode: string;
+  };
+  term: {
+    term: string;
+  };
+  session: {
+    session: string;
+  };
+  staff: {
+    firstName: string;
+    lastName: string;
+  };
+}
+
+export interface GetStudentResultsResponse {
+  success: boolean;
+  data: Result[];
+  meta: { total: number; page: number; limit: number; totalPages: number };
+}
