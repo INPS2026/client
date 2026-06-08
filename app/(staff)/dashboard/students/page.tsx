@@ -12,6 +12,15 @@ import { useStudents } from '@/services/api/admin/students/students.hook';
 import { DefaultFallback } from '@/components/DefaultFallback';
 import { Student } from '@/services/api/admin/students/types';
 import dayjs from 'dayjs';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+} from '@/components/ui/dialog';
+import { DialogTitle } from '@radix-ui/react-dialog';
+import { CreateStudentForm } from '@/components/dashboard/create-student-form';
 
 const statusColors = {
   active: 'bg-emerald-100 text-emerald-700',
@@ -34,6 +43,8 @@ export default function StudentsPage() {
   const [filteredStudents, setFilteredStudents] = useState<Student[] | null>(
     null,
   );
+  const [isOpen, setIsOpen] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
 
   useEffect(() => {
     if (!students) return;
@@ -63,6 +74,11 @@ export default function StudentsPage() {
   if (isLoading) {
     return <DefaultFallback />;
   }
+
+  const closeForm = () => {
+    setIsOpen(false);
+    setIsEditing(false);
+  };
 
   return (
     <div className="flex flex-col h-full">
@@ -104,6 +120,8 @@ export default function StudentsPage() {
             <Button
               size="sm"
               className="gap-2 bg-primary text-primary-foreground hover:bg-primary/90"
+              onClick={() => setIsOpen(true)}
+              disabled={isOpen}
             >
               <UserPlus className="w-4 h-4" /> Add Student
             </Button>
@@ -363,6 +381,23 @@ export default function StudentsPage() {
           </aside>
         )}
       </div>
+
+      {/* Create/Edit student modal */}
+      <Dialog
+        open={isOpen}
+        onOpenChange={(open) => {
+          !open ? closeForm() : setIsOpen(true);
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {!isEditing ? 'Add New Student' : 'Edit Student'}
+            </DialogTitle>
+          </DialogHeader>
+          <CreateStudentForm close={closeForm} />
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

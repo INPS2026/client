@@ -85,3 +85,9 @@ export type GetAllStudentsResponse = {
   data: Student[];
   meta: { total: number; page: number; limit: number; totalPages: number };
 };
+
+export type CreateStudentResponse = {
+  success: boolean;
+  message: string;
+  data: Student;
+};
