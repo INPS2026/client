@@ -19,3 +19,20 @@ export const registerStudent = async (
   });
   return response;
 };
+
+export type UpdateStudentArgs = {
+  admissionNumber: string;
+  data: FormData;
+};
+
+export const updateStudent = async ({
+  admissionNumber,
+  data,
+}: UpdateStudentArgs): Promise<CreateStudentResponse> => {
+  const response = await request({
+    url: `/admin/students/${admissionNumber}`,
+    method: 'PATCH',
+    data,
+  });
+  return response;
+};

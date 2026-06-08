@@ -1,5 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { getAllStudents, registerStudent } from './students.service';
+import {
+  getAllStudents,
+  registerStudent,
+  updateStudent,
+} from './students.service';
 
 export const useStudents = () => {
   return useQuery({
@@ -14,6 +18,18 @@ export const useRegisterStudent = () => {
   return useMutation({
     mutationKey: ['register_students'],
     mutationFn: registerStudent,
+    onSuccess() {
+      queryClient.invalidateQueries({ queryKey: ['all_students'] });
+    },
+  });
+};
+
+export const useUpdateStudent = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationKey: ['update_student'],
+    mutationFn: updateStudent,
     onSuccess() {
       queryClient.invalidateQueries({ queryKey: ['all_students'] });
     },

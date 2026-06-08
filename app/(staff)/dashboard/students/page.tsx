@@ -44,7 +44,7 @@ export default function StudentsPage() {
     null,
   );
   const [isOpen, setIsOpen] = useState(false);
-  const [isEditing, setIsEditing] = useState(false);
+  const [editingStudent, setEditingStudent] = useState<Student | null>(null);
 
   useEffect(() => {
     if (!students) return;
@@ -77,7 +77,18 @@ export default function StudentsPage() {
 
   const closeForm = () => {
     setIsOpen(false);
-    setIsEditing(false);
+    setEditingStudent(null);
+  };
+
+  const openCreateForm = () => {
+    setEditingStudent(null);
+    setIsOpen(true);
+  };
+
+  const openEditForm = () => {
+    if (!selectedStudent) return;
+    setEditingStudent(selectedStudent);
+    setIsOpen(true);
   };
 
   return (
@@ -120,7 +131,7 @@ export default function StudentsPage() {
             <Button
               size="sm"
               className="gap-2 bg-primary text-primary-foreground hover:bg-primary/90"
-              onClick={() => setIsOpen(true)}
+              onClick={openCreateForm}
               disabled={isOpen}
             >
               <UserPlus className="w-4 h-4" /> Add Student
@@ -367,7 +378,12 @@ export default function StudentsPage() {
             </div>
 
             <div className="flex flex-col gap-2 mt-6">
-              <Button size="sm" variant="outline" className="w-full">
+              <Button
+                size="sm"
+                variant="outline"
+                className="w-full"
+                onClick={openEditForm}
+              >
                 Edit Student
               </Button>
               <Button
@@ -392,10 +408,14 @@ export default function StudentsPage() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
-              {!isEditing ? 'Add New Student' : 'Edit Student'}
+              {editingStudent ? 'Edit Student' : 'Add New Student'}
             </DialogTitle>
           </DialogHeader>
-          <CreateStudentForm close={closeForm} />
+          <CreateStudentForm
+            key={editingStudent?.admissionNumber ?? 'new'}
+            close={closeForm}
+            student={editingStudent}
+          />
         </DialogContent>
       </Dialog>
     </div>
