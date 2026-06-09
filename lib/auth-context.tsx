@@ -49,6 +49,7 @@ export const roleNav: Record<Role, string[]> = {
     'fees',
     'store',
     'communication',
+    'academic-config',
   ],
   ADMIN: [
     'overview',
@@ -58,6 +59,7 @@ export const roleNav: Record<Role, string[]> = {
     'timetable',
     'fees',
     'communication',
+    'academic-config',
   ],
   CLASS_TEACHER: [
     'overview',

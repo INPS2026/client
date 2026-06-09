@@ -18,6 +18,7 @@ import {
   Wallet,
   Package,
   MessageSquare,
+  Settings2,
   LogOut,
   Leaf,
   ChevronLeft,
@@ -117,6 +118,29 @@ const ALL_NAV = [
         key: 'communication',
         label: 'Communication',
         href: '/dashboard/communication',
+      },
+    ],
+  },
+  {
+    key: 'academic-config',
+    label: 'Academic Config',
+    icon: Settings2,
+    href: '/dashboard/academic-config/sessions',
+    items: [
+      {
+        key: 'sessions-terms',
+        label: 'Sessions & Terms',
+        href: '/dashboard/academic-config/sessions',
+      },
+      {
+        key: 'academic-calendar',
+        label: 'Academic Calendar',
+        href: '/dashboard/academic-config/calendar',
+      },
+      {
+        key: 'promotion-policy',
+        label: 'Promotion Policy',
+        href: '/dashboard/academic-config/promotion',
       },
     ],
   },
