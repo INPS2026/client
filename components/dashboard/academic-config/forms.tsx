@@ -12,7 +12,12 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from '@/components/ui/field';
 import {
   Select,
   SelectContent,
@@ -27,11 +32,7 @@ import {
   TERM_STATUSES,
   Term,
 } from '@/services/api/admin/config/type';
-import {
-  HOLIDAY_TYPE_LABELS,
-  TERM_LABELS,
-  TERM_STATUS_LABELS,
-} from './utils';
+import { HOLIDAY_TYPE_LABELS, TERM_LABELS, TERM_STATUS_LABELS } from './utils';
 
 const sessionSchema = z.object({
   session: z
@@ -43,7 +44,6 @@ const sessionSchema = z.object({
 const termSchema = z
   .object({
     term: z.enum(TERM_ENUMS),
-    status: z.enum(TERM_STATUSES),
     startDate: z.string().min(1, 'Start date is required'),
     endDate: z.string().min(1, 'End date is required'),
   })
@@ -148,7 +148,11 @@ export function SessionFormDialog({
             />
           </FieldGroup>
           <DialogFooter className="mt-4">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+            >
               Cancel
             </Button>
             <Button type="submit" disabled={isPending}>
@@ -178,7 +182,6 @@ export function TermFormDialog({
     resolver: zodResolver(termSchema),
     defaultValues: {
       term: term?.term ?? 'FIRST_TERM',
-      status: term?.status ?? 'UPCOMING',
       startDate: term?.startDate ?? '',
       endDate: term?.endDate ?? '',
     },
@@ -221,30 +224,6 @@ export function TermFormDialog({
                 </Field>
               )}
             />
-            <Controller
-              control={form.control}
-              name="status"
-              render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel>Status</FieldLabel>
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {TERM_STATUSES.map((s) => (
-                        <SelectItem key={s} value={s}>
-                          {TERM_STATUS_LABELS[s]}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  {fieldState.error && (
-                    <FieldError errors={[fieldState.error]} />
-                  )}
-                </Field>
-              )}
-            />
             <div className="grid grid-cols-2 gap-4">
               <Controller
                 control={form.control}
@@ -275,7 +254,11 @@ export function TermFormDialog({
             </div>
           </FieldGroup>
           <DialogFooter className="mt-4">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+            >
               Cancel
             </Button>
             <Button type="submit" disabled={isPending}>
@@ -351,7 +334,11 @@ export function CalendarFormDialog({
             </div>
           </FieldGroup>
           <DialogFooter className="mt-4">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+            >
               Cancel
             </Button>
             <Button type="submit" disabled={isPending}>
@@ -391,9 +378,7 @@ export function HolidayFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>
-            {defaults ? 'Edit Holiday' : 'Add Holiday'}
-          </DialogTitle>
+          <DialogTitle>{defaults ? 'Edit Holiday' : 'Add Holiday'}</DialogTitle>
         </DialogHeader>
         <form
           onSubmit={form.handleSubmit(async (v) => {
@@ -469,7 +454,11 @@ export function HolidayFormDialog({
             </div>
           </FieldGroup>
           <DialogFooter className="mt-4">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+            >
               Cancel
             </Button>
             <Button type="submit" disabled={isPending}>
@@ -607,7 +596,11 @@ export function PromotionPolicyFormDialog({
             />
           </FieldGroup>
           <DialogFooter className="mt-4">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+            >
               Cancel
             </Button>
             <Button type="submit" disabled={isPending}>

@@ -76,7 +76,6 @@ export type UpdateSessionPayload = Partial<CreateSessionPayload>;
 
 export type CreateTermPayload = {
   term: TermEnum;
-  status: TermStatus;
   startDate: string;
   endDate: string;
   sessionId: string;
@@ -100,7 +99,9 @@ export type CreateHolidayPayload = {
   endDate: string;
   type: HolidayType;
 };
-export type UpdateHolidayPayload = Partial<Omit<CreateHolidayPayload, 'calendarId'>>;
+export type UpdateHolidayPayload = Partial<
+  Omit<CreateHolidayPayload, 'calendarId'>
+>;
 
 export type CreatePromotionPolicyPayload = {
   sessionId: string;

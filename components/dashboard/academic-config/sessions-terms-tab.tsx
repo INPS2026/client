@@ -98,7 +98,12 @@ export function SessionsTermsTab() {
         <AlertDescription>
           {(error as { message?: string })?.message ?? 'Unknown error'}
         </AlertDescription>
-        <Button variant="outline" size="sm" className="mt-3" onClick={() => refetch()}>
+        <Button
+          variant="outline"
+          size="sm"
+          className="mt-3"
+          onClick={() => refetch()}
+        >
           Retry
         </Button>
       </Alert>
@@ -167,9 +172,7 @@ export function SessionsTermsTab() {
               const isExpanded = expanded[session.id] ?? session.isActive;
               return (
                 <Fragment key={session.id}>
-                  <tr
-                    className="border-b border-border bg-muted/20"
-                  >
+                  <tr className="border-b border-border bg-muted/20">
                     <td className="py-3 px-4">
                       <button
                         type="button"
@@ -208,7 +211,9 @@ export function SessionsTermsTab() {
                             size="sm"
                             variant="outline"
                             onClick={async () => {
-                              const res = await setActive.mutateAsync(session.id);
+                              const res = await setActive.mutateAsync(
+                                session.id,
+                              );
                               toast.success(res.message);
                             }}
                           >
@@ -270,10 +275,7 @@ export function SessionsTermsTab() {
                         </td>
                         <td className="py-2.5 px-4">
                           <Badge
-                            className={cn(
-                              'text-xs',
-                              statusColors[term.status],
-                            )}
+                            className={cn('text-xs', statusColors[term.status])}
                           >
                             {TERM_STATUS_LABELS[term.status]}
                           </Badge>
@@ -313,7 +315,10 @@ export function SessionsTermsTab() {
                     ))}
                   {isExpanded && session.terms.length === 0 && (
                     <tr>
-                      <td colSpan={5} className="py-4 px-4 text-center text-muted-foreground text-sm">
+                      <td
+                        colSpan={5}
+                        className="py-4 px-4 text-center text-muted-foreground text-sm"
+                      >
                         No terms configured. Add a term to this session.
                       </td>
                     </tr>
@@ -385,7 +390,9 @@ export function SessionsTermsTab() {
                 if (!deleteTarget) return;
                 try {
                   if (deleteTarget.type === 'session') {
-                    const res = await deleteSession.mutateAsync(deleteTarget.id);
+                    const res = await deleteSession.mutateAsync(
+                      deleteTarget.id,
+                    );
                     toast.success(res.message);
                   } else {
                     const res = await deleteTerm.mutateAsync(deleteTarget.id);

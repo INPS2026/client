@@ -171,7 +171,9 @@ function withTerms(session: Session): SessionWithTerms {
 
 export const academicConfigStore = {
   getSessions(): SessionWithTerms[] {
-    return sessions.map(withTerms).sort((a, b) => b.session.localeCompare(a.session));
+    return sessions
+      .map(withTerms)
+      .sort((a, b) => b.session.localeCompare(a.session));
   },
 
   createSession(payload: CreateSessionPayload): SessionWithTerms {
@@ -222,6 +224,7 @@ export const academicConfigStore = {
     const created: Term = {
       id: uid(),
       ...payload,
+      status: 'UPCOMING',
       createdAt: now(),
       updatedAt: now(),
     };
@@ -252,9 +255,8 @@ export const academicConfigStore = {
 
   getCalendar(sessionId: string, termId: string): AcademicCalendar | null {
     return (
-      calendars.find(
-        (c) => c.sessionId === sessionId && c.termId === termId,
-      ) ?? null
+      calendars.find((c) => c.sessionId === sessionId && c.termId === termId) ??
+      null
     );
   },
 
@@ -264,7 +266,8 @@ export const academicConfigStore = {
     if (!session || !term) throw new Error('Session or term not found');
 
     const existing = this.getCalendar(payload.sessionId, payload.termId);
-    if (existing) throw new Error('Calendar already exists for this session and term');
+    if (existing)
+      throw new Error('Calendar already exists for this session and term');
 
     const created: AcademicCalendar = {
       id: uid(),
@@ -349,11 +352,12 @@ export const academicConfigStore = {
     if (!session || !term) throw new Error('Session or term not found');
 
     const existing = policies.find(
-      (p) =>
-        p.sessionId === payload.sessionId && p.termId === payload.termId,
+      (p) => p.sessionId === payload.sessionId && p.termId === payload.termId,
     );
     if (existing) {
-      throw new Error('Promotion policy already exists for this session and term');
+      throw new Error(
+        'Promotion policy already exists for this session and term',
+      );
     }
 
     const created: PromotionPolicy = {

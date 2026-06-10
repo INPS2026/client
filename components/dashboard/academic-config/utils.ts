@@ -23,7 +23,7 @@ export const HOLIDAY_TYPE_LABELS: Record<HolidayType, string> = {
 };
 
 export function formatDate(date: string) {
-  return new Date(date + 'T00:00:00').toLocaleDateString('en-GB', {
+  return new Date(date).toLocaleDateString('en-GB', {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
@@ -32,8 +32,8 @@ export function formatDate(date: string) {
 
 export function dateRangeDays(start: string, end: string): Date[] {
   const days: Date[] = [];
-  const cur = new Date(start + 'T00:00:00');
-  const last = new Date(end + 'T00:00:00');
+  const cur = new Date(start);
+  const last = new Date(end);
   while (cur <= last) {
     days.push(new Date(cur));
     cur.setDate(cur.getDate() + 1);

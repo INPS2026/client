@@ -9,6 +9,7 @@ import {
   CreateTermPayload,
   Holiday,
   PromotionPolicy,
+  Session,
   SessionWithTerms,
   Term,
   UpdateCalendarPayload,
@@ -17,6 +18,7 @@ import {
   UpdateSessionPayload,
   UpdateTermPayload,
 } from './type';
+import { request } from '@/lib/axios';
 
 const delay = (ms = 400) => new Promise((r) => setTimeout(r, ms));
 
@@ -37,10 +39,26 @@ async function run<T>(fn: () => T, message?: string): Promise<ApiResponse<T>> {
   }
 }
 
-export const getSessions = () => run(() => academicConfigStore.getSessions());
+export const getSessions = async (): Promise<
+  ApiResponse<SessionWithTerms[]>
+> => {
+  const response = await request({
+    url: '/admin/config/sessions',
+    method: 'GET',
+  });
+  return response;
+};
 
-export const createSession = (data: CreateSessionPayload) =>
-  run(() => academicConfigStore.createSession(data), 'Session created');
+export const createSession = async (
+  data: CreateSessionPayload,
+): Promise<ApiResponse<Session>> => {
+  const response = await request({
+    url: '/admin/config/sessions',
+    method: 'POST',
+    data,
+  });
+  return response;
+};
 
 export const updateSession = (id: string, data: UpdateSessionPayload) =>
   run(() => academicConfigStore.updateSession(id, data), 'Session updated');
@@ -54,8 +72,14 @@ export const deleteSession = (id: string) =>
 export const setActiveSession = (id: string) =>
   run(() => academicConfigStore.setActiveSession(id), 'Active session updated');
 
-export const createTerm = (data: CreateTermPayload) =>
-  run(() => academicConfigStore.createTerm(data), 'Term created');
+export const createTerm = async (data: CreateTermPayload) => {
+  const response = await request({
+    url: '/admin/config/terms',
+    method: 'POST',
+    data,
+  });
+  return response;
+};
 
 export const updateTerm = (id: string, data: UpdateTermPayload) =>
   run(() => academicConfigStore.updateTerm(id, data), 'Term updated');
