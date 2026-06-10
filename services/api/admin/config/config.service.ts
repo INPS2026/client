@@ -8,6 +8,7 @@ import {
   CreateSessionPayload,
   CreateTermPayload,
   GetCalendarsResponse,
+  PromotionPoliciesParams,
   GetPromotionPoliciesResponse,
   Holiday,
   PromotionPolicy,
@@ -141,30 +142,39 @@ export const deleteHoliday = async (id: string) => {
   return res;
 };
 
-export const getPromotionPolicies =
-  async (): Promise<GetPromotionPoliciesResponse> => {
-    const res = await request({
-      url: '/admin/config/policy',
-      method: 'GET',
-    });
-    return res;
-  };
+export const getPromotionPolicies = async (
+  params?: PromotionPoliciesParams,
+): Promise<GetPromotionPoliciesResponse> => {
+  const res = await request({
+    url: '/admin/config/policy',
+    method: 'GET',
+    ...(params ? { params } : {}),
+  });
+  return res;
+};
 
-export const createPromotionPolicy = (data: CreatePromotionPolicyPayload) =>
-  run(
-    () => academicConfigStore.createPromotionPolicy(data),
-    'Promotion policy created',
-  );
+export const createPromotionPolicy = async (
+  data: CreatePromotionPolicyPayload,
+) => {
+  const res = await request({
+    url: '/admin/config/policy',
+    method: 'POST',
+    data,
+  });
+  return res;
+};
 
-export const updatePromotionPolicy = (
-  id: string,
+export const updatePromotionPolicy = async (
+  params: PromotionPoliciesParams,
   data: UpdatePromotionPolicyPayload,
-) =>
-  run(
-    () => academicConfigStore.updatePromotionPolicy(id, data),
-    'Promotion policy updated',
-  );
-
+) => {
+  const res = await request({
+    url: `/admin/config/policy/${encodeURIComponent(params.academicYear)}/${encodeURIComponent(params.term)}`,
+    method: 'PATCH',
+    data,
+  });
+  return res;
+};
 export const deletePromotionPolicy = (id: string) =>
   run(() => {
     academicConfigStore.deletePromotionPolicy(id);

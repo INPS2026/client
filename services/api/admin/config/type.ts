@@ -100,8 +100,8 @@ export type UpdateHolidayPayload = Partial<
 >;
 
 export type CreatePromotionPolicyPayload = {
-  sessionId: string;
-  termId: string;
+  academicYear: string;
+  term: string;
   passMark: number;
   creditMark: number;
   distinctionMark: number;
@@ -113,6 +113,10 @@ export type CreatePromotionPolicyPayload = {
 export type UpdatePromotionPolicyPayload = Partial<
   Omit<CreatePromotionPolicyPayload, 'sessionId' | 'termId'>
 >;
+export type PromotionPoliciesParams = {
+  academicYear: string;
+  term: string;
+};
 
 // --- API responses ---
 
@@ -127,4 +131,3 @@ export type GetSessionResponse = ApiResponse<SessionWithTerms>;
 export type GetCalendarsResponse = ApiResponse<AcademicCalendar[]>;
 export type GetCalendarResponse = ApiResponse<AcademicCalendar | null>;
 export type GetPromotionPoliciesResponse = ApiResponse<PromotionPolicy[]>;
-export type GetPromotionPolicyResponse = ApiResponse<PromotionPolicy>;

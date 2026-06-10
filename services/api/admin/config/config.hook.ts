@@ -27,6 +27,7 @@ import {
   CreatePromotionPolicyPayload,
   CreateSessionPayload,
   CreateTermPayload,
+  PromotionPoliciesParams,
   UpdateCalendarPayload,
   UpdateHolidayPayload,
   UpdatePromotionPolicyPayload,
@@ -40,8 +41,9 @@ const keys = {
     ['academic_config', 'calendars', sessionId, termId] as const,
   calendar: (sessionId: string, termId: string) =>
     ['academic_config', 'calendar', sessionId, termId] as const,
-  policies: (sessionId?: string, termId?: string) =>
-    ['academic_config', 'policies', sessionId, termId] as const,
+  allPolicies: ['academic_config', 'policies', 'all'] as const,
+  policy: (session: string, term: string) =>
+    ['academic_config', 'policy', session, term] as const,
 };
 
 function invalidateAcademicConfig(
@@ -175,11 +177,17 @@ export const useDeleteHoliday = () => {
   });
 };
 
-export const usePromotionPolicies = (sessionId?: string, termId?: string) =>
+export const usePromotionPolicies = () =>
   useQuery({
-    queryKey: keys.policies(sessionId, termId),
+    queryKey: keys.allPolicies,
     queryFn: () => getPromotionPolicies(),
-    enabled: !!sessionId && !!termId,
+  });
+
+export const usePromotionPolicy = (session: string, term: string) =>
+  useQuery({
+    queryKey: keys.policy(session, term),
+    queryFn: () => getPromotionPolicies({ academicYear: session, term }),
+    enabled: !!session && !!term,
   });
 
 export const useCreatePromotionPolicy = () => {
@@ -195,12 +203,12 @@ export const useUpdatePromotionPolicy = () => {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: ({
-      id,
+      params,
       data,
     }: {
-      id: string;
+      params: PromotionPoliciesParams;
       data: UpdatePromotionPolicyPayload;
-    }) => updatePromotionPolicy(id, data),
+    }) => updatePromotionPolicy(params, data),
     onSuccess: () => invalidateAcademicConfig(qc),
   });
 };

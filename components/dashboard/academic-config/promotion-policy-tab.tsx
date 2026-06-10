@@ -5,12 +5,18 @@ import {
   useCreatePromotionPolicy,
   useDeletePromotionPolicy,
   usePromotionPolicies,
+  usePromotionPolicy,
   useSessions,
   useUpdatePromotionPolicy,
 } from '@/services/api/admin/config/config.hook';
-import { PromotionPolicy } from '@/services/api/admin/config/type';
+import {
+  PromotionPolicy,
+  TERM_ENUMS,
+  TermEnum,
+} from '@/services/api/admin/config/type';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
 import {
   Select,
   SelectContent,
@@ -18,6 +24,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Empty,
   EmptyDescription,
@@ -37,10 +44,81 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { GraduationCap, Plus, Pencil, Trash2 } from 'lucide-react';
+import { GraduationCap, Plus, Pencil, Trash2, Search } from 'lucide-react';
 import { toast } from 'sonner';
 import { PromotionPolicyFormDialog } from './forms';
 import { TERM_LABELS } from './utils';
+
+function PolicyDetailCard({
+  policy,
+  onEdit,
+  onDelete,
+}: {
+  policy: PromotionPolicy;
+  onEdit: () => void;
+  onDelete: () => void;
+}) {
+  return (
+    <div className="rounded-xl border border-border bg-card overflow-hidden">
+      <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 bg-muted/30">
+        <div>
+          <p className="font-semibold text-foreground">
+            {policy.academicYear} · {TERM_LABELS[policy.term]}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            Promotion policy configuration
+          </p>
+        </div>
+        <div className="flex gap-2">
+          <Button size="sm" variant="outline" onClick={onEdit}>
+            <Pencil className="w-3.5 h-3.5" /> Edit
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            className="text-destructive"
+            onClick={onDelete}
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+          </Button>
+        </div>
+      </div>
+      <table className="w-full text-sm">
+        <tbody>
+          {[
+            ['Pass Mark', `${policy.passMark}%`],
+            ['Credit Mark', `${policy.creditMark}%`],
+            ['Distinction Mark', `${policy.distinctionMark}%`],
+            ['Minimum Attendance', `${policy.minAttendancePercentage}%`],
+            ['Max Failed Subjects', policy.maxFailedSubjects],
+            ['Max Students Per Class', policy.maxStudentsPerClass],
+            [
+              'Parental Consent Required',
+              policy.requireParentalConsent ? 'Yes' : 'No',
+            ],
+          ].map(([label, value]) => (
+            <tr key={label} className="border-b border-border last:border-0">
+              <td className="py-3 px-4 text-muted-foreground w-1/2">{label}</td>
+              <td className="py-3 px-4 font-medium text-foreground">
+                {typeof value === 'string' && value === 'Yes' ? (
+                  <Badge className="bg-emerald-100 text-emerald-700 text-xs">
+                    Yes
+                  </Badge>
+                ) : typeof value === 'string' && value === 'No' ? (
+                  <Badge variant="secondary" className="text-xs">
+                    No
+                  </Badge>
+                ) : (
+                  value
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
 
 export function PromotionPolicyTab() {
   const { data: sessionsData, isLoading: sessionsLoading } = useSessions();
@@ -51,11 +129,18 @@ export function PromotionPolicyTab() {
   const [policyDialog, setPolicyDialog] = useState<{
     open: boolean;
     policy?: PromotionPolicy;
+    presetSessionId?: string;
+    presetTermId?: string;
   }>({ open: false });
   const [deleteId, setDeleteId] = useState<string | null>(null);
 
+  const [search, setSearch] = useState('');
+  const [termFilter, setTermFilter] = useState<TermEnum | 'ALL'>('ALL');
+  const [sessionFilter, setSessionFilter] = useState('ALL');
+
   const selectedSession = sessions.find((s) => s.id === sessionId);
   const terms = selectedSession?.terms ?? [];
+  const selectedTerm = terms.find((t) => t.id === termId);
 
   useEffect(() => {
     if (!sessionId && sessions.length > 0) {
@@ -72,27 +157,78 @@ export function PromotionPolicyTab() {
   }, [terms, termId]);
 
   const {
-    data: policiesData,
-    isLoading: policiesLoading,
-    isError,
-    error,
-    refetch,
-  } = usePromotionPolicies(sessionId, termId);
+    data: allPoliciesData,
+    isLoading: allPoliciesLoading,
+    isError: allPoliciesError,
+    error: allPoliciesErr,
+    refetch: refetchAllPolicies,
+  } = usePromotionPolicies();
+
+  const {
+    data: termPolicyData,
+    isLoading: termPolicyLoading,
+    isError: termPolicyError,
+    error: termPolicyErr,
+    refetch: refetchTermPolicy,
+  } = usePromotionPolicy(
+    selectedSession?.session ?? '',
+    selectedTerm?.term ?? '',
+  );
 
   const createPolicy = useCreatePromotionPolicy();
   const updatePolicy = useUpdatePromotionPolicy();
   const deletePolicy = useDeletePromotionPolicy();
 
-  const policies = policiesData?.data ?? [];
-  const currentPolicy = useMemo(() => {
-    return (
-      policies.find(
-        (p) =>
-          p.academicYear === selectedSession?.session &&
-          p.term === selectedSession?.terms.find((t) => t.id === termId)?.term,
-      ) ?? null
-    );
-  }, [policies, selectedSession, termId, sessions]);
+  const allPolicies = allPoliciesData?.data ?? [];
+  const termPolicy = termPolicyData?.data?.[0] ?? null;
+
+  const filteredPolicies = useMemo(() => {
+    const query = search.toLowerCase();
+    return allPolicies.filter((policy) => {
+      const matchSearch =
+        policy.academicYear.toLowerCase().includes(query) ||
+        TERM_LABELS[policy.term].toLowerCase().includes(query);
+      const matchTerm = termFilter === 'ALL' || policy.term === termFilter;
+      const matchSession =
+        sessionFilter === 'ALL' || policy.academicYear === sessionFilter;
+      return matchSearch && matchTerm && matchSession;
+    });
+  }, [allPolicies, search, termFilter, sessionFilter]);
+
+  const sessionOptions = useMemo(
+    () => [...new Set(allPolicies.map((p) => p.academicYear))].sort(),
+    [allPolicies],
+  );
+
+  const openCreateForTerm = () => {
+    setPolicyDialog({
+      open: true,
+      presetSessionId: sessionId,
+      presetTermId: termId,
+    });
+  };
+
+  const resolveCreateContext = () => {
+    if (policyDialog.presetSessionId && policyDialog.presetTermId) {
+      const session = sessions.find(
+        (s) => s.id === policyDialog.presetSessionId,
+      );
+      const term = session?.terms.find(
+        (t) => t.id === policyDialog.presetTermId,
+      );
+      return {
+        academicYear: session?.session ?? '',
+        term: term?.term ?? ('FIRST_TERM' as TermEnum),
+      };
+    }
+    if (selectedSession && selectedTerm) {
+      return {
+        academicYear: selectedSession.session,
+        term: selectedTerm.term,
+      };
+    }
+    return { academicYear: '', term: 'FIRST_TERM' as TermEnum };
+  };
 
   if (sessionsLoading) {
     return (
@@ -121,156 +257,272 @@ export function PromotionPolicyTab() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row gap-3 flex-wrap sm:items-center sm:justify-between">
-        <div className="flex flex-col sm:flex-row gap-3">
-          <Select value={sessionId} onValueChange={setSessionId}>
-            <SelectTrigger className="w-full sm:w-48">
-              <SelectValue placeholder="Select session" />
-            </SelectTrigger>
-            <SelectContent>
-              {sessions.map((s) => (
-                <SelectItem key={s.id} value={s.id}>
-                  {s.session}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Select
-            value={termId}
-            onValueChange={setTermId}
-            disabled={!terms.length}
-          >
-            <SelectTrigger className="w-full sm:w-48">
-              <SelectValue placeholder="Select term" />
-            </SelectTrigger>
-            <SelectContent>
-              {terms.map((t) => (
-                <SelectItem key={t.id} value={t.id}>
-                  {TERM_LABELS[t.term]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        {!currentPolicy && sessionId && termId && !policiesLoading && (
-          <Button size="sm" onClick={() => setPolicyDialog({ open: true })}>
-            <Plus className="w-4 h-4" /> Create Policy
-          </Button>
-        )}
-      </div>
+      <Tabs defaultValue="all">
+        <TabsList className="w-full sm:w-auto flex flex-wrap h-auto gap-1">
+          <TabsTrigger value="all" className="flex-1 sm:flex-none">
+            All Policies
+          </TabsTrigger>
+          <TabsTrigger value="term" className="flex-1 sm:flex-none">
+            By Term
+          </TabsTrigger>
+        </TabsList>
 
-      {policiesLoading && <Skeleton className="h-48 w-full rounded-xl" />}
-
-      {isError && (
-        <Alert variant="destructive">
-          <AlertTitle>Failed to load policies</AlertTitle>
-          <AlertDescription>
-            {(error as { message?: string })?.message ?? 'Unknown error'}
-          </AlertDescription>
-          <Button
-            variant="outline"
-            size="sm"
-            className="mt-3"
-            onClick={() => refetch()}
-          >
-            Retry
-          </Button>
-        </Alert>
-      )}
-
-      {!policiesLoading && !isError && !currentPolicy && (
-        <Empty className="border">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <GraduationCap />
-            </EmptyMedia>
-            <EmptyTitle>No promotion policy</EmptyTitle>
-            <EmptyDescription>
-              Define pass marks, attendance requirements, and promotion rules
-              for the selected session and term.
-            </EmptyDescription>
-          </EmptyHeader>
-          <Button onClick={() => setPolicyDialog({ open: true })}>
-            <Plus className="w-4 h-4" /> Create Policy
-          </Button>
-        </Empty>
-      )}
-
-      {currentPolicy && (
-        <div className="rounded-xl border border-border bg-card overflow-hidden">
-          <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 bg-muted/30">
-            <div>
-              <p className="font-semibold text-foreground">
-                {currentPolicy.academicYear} ·{' '}
-                {TERM_LABELS[currentPolicy.term]}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                Promotion policy configuration
-              </p>
+        <TabsContent value="all" className="mt-6 space-y-4">
+          <div className="flex flex-col sm:flex-row gap-3 flex-wrap">
+            <div className="relative flex-1 min-w-48">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <Input
+                placeholder="Search by session or term..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="pl-9"
+              />
             </div>
-            <div className="flex gap-2">
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() =>
-                  setPolicyDialog({ open: true, policy: currentPolicy })
-                }
-              >
-                <Pencil className="w-3.5 h-3.5" /> Edit
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                className="text-destructive"
-                onClick={() => setDeleteId(currentPolicy.id)}
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-              </Button>
-            </div>
+            <Select value={sessionFilter} onValueChange={setSessionFilter}>
+              <SelectTrigger className="w-full sm:w-44">
+                <SelectValue placeholder="Session" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ALL">All Sessions</SelectItem>
+                {sessionOptions.map((s) => (
+                  <SelectItem key={s} value={s}>
+                    {s}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select
+              value={termFilter}
+              onValueChange={(v) => setTermFilter(v as TermEnum | 'ALL')}
+            >
+              <SelectTrigger className="w-full sm:w-40">
+                <SelectValue placeholder="Term" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ALL">All Terms</SelectItem>
+                {TERM_ENUMS.map((t) => (
+                  <SelectItem key={t} value={t}>
+                    {TERM_LABELS[t]}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Button size="sm" onClick={() => setPolicyDialog({ open: true })}>
+              <Plus className="w-4 h-4" /> Create Policy
+            </Button>
           </div>
-          <table className="w-full text-sm">
-            <tbody>
-              {[
-                ['Pass Mark', `${currentPolicy.passMark}%`],
-                ['Credit Mark', `${currentPolicy.creditMark}%`],
-                ['Distinction Mark', `${currentPolicy.distinctionMark}%`],
-                [
-                  'Minimum Attendance',
-                  `${currentPolicy.minAttendancePercentage}%`,
-                ],
-                ['Max Failed Subjects', currentPolicy.maxFailedSubjects],
-                ['Max Students Per Class', currentPolicy.maxStudentsPerClass],
-                [
-                  'Parental Consent Required',
-                  currentPolicy.requireParentalConsent ? 'Yes' : 'No',
-                ],
-              ].map(([label, value]) => (
-                <tr
-                  key={label}
-                  className="border-b border-border last:border-0"
-                >
-                  <td className="py-3 px-4 text-muted-foreground w-1/2">
-                    {label}
-                  </td>
-                  <td className="py-3 px-4 font-medium text-foreground">
-                    {typeof value === 'string' && value === 'Yes' ? (
-                      <Badge className="bg-emerald-100 text-emerald-700 text-xs">
-                        Yes
-                      </Badge>
-                    ) : typeof value === 'string' && value === 'No' ? (
-                      <Badge variant="secondary" className="text-xs">
-                        No
-                      </Badge>
-                    ) : (
-                      value
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+
+          {allPoliciesLoading && (
+            <Skeleton className="h-48 w-full rounded-xl" />
+          )}
+
+          {allPoliciesError && (
+            <Alert variant="destructive">
+              <AlertTitle>Failed to load policies</AlertTitle>
+              <AlertDescription>
+                {(allPoliciesErr as { message?: string })?.message ??
+                  'Unknown error'}
+              </AlertDescription>
+              <Button
+                variant="outline"
+                size="sm"
+                className="mt-3"
+                onClick={() => refetchAllPolicies()}
+              >
+                Retry
+              </Button>
+            </Alert>
+          )}
+
+          {!allPoliciesLoading && !allPoliciesError && (
+            <div className="rounded-xl border border-border bg-card overflow-auto">
+              <table className="w-full text-sm min-w-[900px]">
+                <thead>
+                  <tr className="border-b border-border bg-muted/50">
+                    <th className="text-left py-3 px-4 text-xs font-semibold text-muted-foreground uppercase">
+                      Session
+                    </th>
+                    <th className="text-left py-3 px-4 text-xs font-semibold text-muted-foreground uppercase">
+                      Term
+                    </th>
+                    <th className="text-left py-3 px-4 text-xs font-semibold text-muted-foreground uppercase">
+                      Pass
+                    </th>
+                    <th className="text-left py-3 px-4 text-xs font-semibold text-muted-foreground uppercase">
+                      Credit
+                    </th>
+                    <th className="text-left py-3 px-4 text-xs font-semibold text-muted-foreground uppercase">
+                      Distinction
+                    </th>
+                    <th className="text-left py-3 px-4 text-xs font-semibold text-muted-foreground uppercase">
+                      Min. Attendance
+                    </th>
+                    <th className="text-left py-3 px-4 text-xs font-semibold text-muted-foreground uppercase">
+                      Max Failed
+                    </th>
+                    <th className="text-left py-3 px-4 text-xs font-semibold text-muted-foreground uppercase">
+                      Consent
+                    </th>
+                    <th className="text-right py-3 px-4 text-xs font-semibold text-muted-foreground uppercase">
+                      Actions
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredPolicies.map((policy) => (
+                    <tr
+                      key={policy.id}
+                      className="border-b border-border last:border-0 hover:bg-muted/30"
+                    >
+                      <td className="py-3 px-4 font-medium">
+                        {policy.academicYear}
+                      </td>
+                      <td className="py-3 px-4">{TERM_LABELS[policy.term]}</td>
+                      <td className="py-3 px-4">{policy.passMark}%</td>
+                      <td className="py-3 px-4">{policy.creditMark}%</td>
+                      <td className="py-3 px-4">{policy.distinctionMark}%</td>
+                      <td className="py-3 px-4">
+                        {policy.minAttendancePercentage}%
+                      </td>
+                      <td className="py-3 px-4">{policy.maxFailedSubjects}</td>
+                      <td className="py-3 px-4">
+                        <Badge variant="secondary" className="text-xs">
+                          {policy.requireParentalConsent ? 'Yes' : 'No'}
+                        </Badge>
+                      </td>
+                      <td className="py-3 px-4">
+                        <div className="flex justify-end gap-1">
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() =>
+                              setPolicyDialog({ open: true, policy })
+                            }
+                          >
+                            <Pencil className="w-3.5 h-3.5" />
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="text-destructive"
+                            onClick={() => setDeleteId(policy.id)}
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </Button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                  {filteredPolicies.length === 0 && (
+                    <tr>
+                      <td
+                        colSpan={9}
+                        className="py-12 text-center text-muted-foreground"
+                      >
+                        No promotion policies found.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </TabsContent>
+
+        <TabsContent value="term" className="mt-6 space-y-6">
+          <div className="flex flex-col sm:flex-row gap-3 flex-wrap sm:items-center sm:justify-between">
+            <div className="flex flex-col sm:flex-row gap-3">
+              <Select value={sessionId} onValueChange={setSessionId}>
+                <SelectTrigger className="w-full sm:w-48">
+                  <SelectValue placeholder="Select session" />
+                </SelectTrigger>
+                <SelectContent>
+                  {sessions.map((s) => (
+                    <SelectItem key={s.id} value={s.id}>
+                      {s.session}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Select
+                value={termId}
+                onValueChange={setTermId}
+                disabled={!terms.length}
+              >
+                <SelectTrigger className="w-full sm:w-48">
+                  <SelectValue placeholder="Select term" />
+                </SelectTrigger>
+                <SelectContent>
+                  {terms.map((t) => (
+                    <SelectItem key={t.id} value={t.id}>
+                      {TERM_LABELS[t.term]}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            {!termPolicy &&
+              sessionId &&
+              termId &&
+              !termPolicyLoading &&
+              !termPolicyError && (
+                <Button size="sm" onClick={openCreateForTerm}>
+                  <Plus className="w-4 h-4" /> Create Policy
+                </Button>
+              )}
+          </div>
+
+          {termPolicyLoading && <Skeleton className="h-48 w-full rounded-xl" />}
+
+          {termPolicyError && (
+            <Alert variant="destructive">
+              <AlertTitle>Failed to load policy</AlertTitle>
+              <AlertDescription>
+                {(termPolicyErr as { message?: string })?.message ??
+                  'Unknown error'}
+              </AlertDescription>
+              <Button
+                variant="outline"
+                size="sm"
+                className="mt-3"
+                onClick={() => refetchTermPolicy()}
+              >
+                Retry
+              </Button>
+            </Alert>
+          )}
+
+          {!termPolicyLoading &&
+            !termPolicyError &&
+            !termPolicy &&
+            sessionId &&
+            termId && (
+              <Empty className="border">
+                <EmptyHeader>
+                  <EmptyMedia variant="icon">
+                    <GraduationCap />
+                  </EmptyMedia>
+                  <EmptyTitle>No promotion policy</EmptyTitle>
+                  <EmptyDescription>
+                    Define pass marks, attendance requirements, and promotion
+                    rules for the selected session and term.
+                  </EmptyDescription>
+                </EmptyHeader>
+                <Button onClick={openCreateForTerm}>
+                  <Plus className="w-4 h-4" /> Create Policy
+                </Button>
+              </Empty>
+            )}
+
+          {termPolicy && (
+            <PolicyDetailCard
+              policy={termPolicy}
+              onEdit={() => setPolicyDialog({ open: true, policy: termPolicy })}
+              onDelete={() => setDeleteId(termPolicy.id)}
+            />
+          )}
+        </TabsContent>
+      </Tabs>
 
       <PromotionPolicyFormDialog
         open={policyDialog.open}
@@ -293,14 +545,18 @@ export function PromotionPolicyTab() {
         onSubmit={async (v) => {
           if (policyDialog.policy) {
             const res = await updatePolicy.mutateAsync({
-              id: policyDialog.policy.id,
+              params: {
+                academicYear: policyDialog.policy.academicYear,
+                term: policyDialog.policy.term,
+              },
               data: v,
             });
             toast.success(res.message);
           } else {
+            const ctx = resolveCreateContext();
             const res = await createPolicy.mutateAsync({
-              sessionId,
-              termId,
+              academicYear: ctx.academicYear,
+              term: ctx.term,
               ...v,
             });
             toast.success(res.message);

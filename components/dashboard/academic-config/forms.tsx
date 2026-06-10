@@ -33,6 +33,7 @@ import {
   Term,
 } from '@/services/api/admin/config/type';
 import { HOLIDAY_TYPE_LABELS, TERM_LABELS, TERM_STATUS_LABELS } from './utils';
+import { useEffect } from 'react';
 
 const sessionSchema = z.object({
   session: z
@@ -496,6 +497,12 @@ export function PromotionPolicyFormDialog({
       requireParentalConsent: true,
     },
   });
+
+  useEffect(() => {
+    if (defaults) {
+      form.reset(defaults);
+    }
+  }, [defaults]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
