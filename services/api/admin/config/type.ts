@@ -41,15 +41,11 @@ export interface Holiday {
 
 export interface AcademicCalendar {
   id: string;
-  sessionId: string;
-  termId: string;
   academicYear: string;
   term: TermEnum;
   startDate: string;
   endDate: string;
   holidays: Holiday[];
-  createdAt: string;
-  updatedAt: string;
 }
 
 export interface PromotionPolicy {
@@ -83,8 +79,8 @@ export type CreateTermPayload = {
 export type UpdateTermPayload = Partial<Omit<CreateTermPayload, 'sessionId'>>;
 
 export type CreateCalendarPayload = {
-  sessionId: string;
-  termId: string;
+  academicYear: string;
+  term: TermEnum;
   startDate: string;
   endDate: string;
 };

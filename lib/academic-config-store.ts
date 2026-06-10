@@ -104,8 +104,6 @@ let terms: Term[] = [
 let calendars: AcademicCalendar[] = [
   {
     id: 'cal-2024-1',
-    sessionId: session2024.id,
-    termId: 'term-2024-1',
     academicYear: session2024.session,
     term: 'FIRST_TERM',
     startDate: '2024-09-02',
@@ -136,8 +134,6 @@ let calendars: AcademicCalendar[] = [
         calendarId: 'cal-2024-1',
       },
     ],
-    createdAt: now(),
-    updatedAt: now(),
   },
 ];
 
@@ -204,7 +200,6 @@ export const academicConfigStore = {
     if (!session) throw new Error('Session not found');
     if (session.isActive) throw new Error('Cannot delete the active session');
     terms = terms.filter((t) => t.sessionId !== id);
-    calendars = calendars.filter((c) => c.sessionId !== id);
     policies = policies.filter((p) => p.sessionId !== id);
     sessions = sessions.filter((s) => s.id !== id);
   },
@@ -240,46 +235,25 @@ export const academicConfigStore = {
   },
 
   deleteTerm(id: string): void {
-    calendars = calendars.filter((c) => c.termId !== id);
     policies = policies.filter((p) => p.termId !== id);
     terms = terms.filter((t) => t.id !== id);
   },
 
-  getCalendars(sessionId?: string, termId?: string): AcademicCalendar[] {
+  getCalendars(academicYear?: string): AcademicCalendar[] {
     return calendars.filter(
-      (c) =>
-        (!sessionId || c.sessionId === sessionId) &&
-        (!termId || c.termId === termId),
+      (c) => !academicYear || c.academicYear === academicYear,
     );
   },
 
-  getCalendar(sessionId: string, termId: string): AcademicCalendar | null {
-    return (
-      calendars.find((c) => c.sessionId === sessionId && c.termId === termId) ??
-      null
-    );
+  getCalendar(id: string): AcademicCalendar | null {
+    return calendars.find((c) => c.id === id) ?? null;
   },
 
   createCalendar(payload: CreateCalendarPayload): AcademicCalendar {
-    const session = sessions.find((s) => s.id === payload.sessionId);
-    const term = terms.find((t) => t.id === payload.termId);
-    if (!session || !term) throw new Error('Session or term not found');
-
-    const existing = this.getCalendar(payload.sessionId, payload.termId);
-    if (existing)
-      throw new Error('Calendar already exists for this session and term');
-
     const created: AcademicCalendar = {
       id: uid(),
-      sessionId: payload.sessionId,
-      termId: payload.termId,
-      academicYear: session.session,
-      term: term.term,
-      startDate: payload.startDate,
-      endDate: payload.endDate,
+      ...payload,
       holidays: [],
-      createdAt: now(),
-      updatedAt: now(),
     };
     calendars = [...calendars, created];
     return created;
@@ -291,7 +265,6 @@ export const academicConfigStore = {
     calendars[index] = {
       ...calendars[index],
       ...payload,
-      updatedAt: now(),
     };
     return calendars[index];
   },
@@ -305,7 +278,6 @@ export const academicConfigStore = {
     if (!calendar) throw new Error('Calendar not found');
     const created: Holiday = { id: uid(), ...payload };
     calendar.holidays = [...calendar.holidays, created];
-    calendar.updatedAt = now();
     return created;
   },
 
@@ -317,7 +289,6 @@ export const academicConfigStore = {
           ...calendar.holidays[index],
           ...payload,
         };
-        calendar.updatedAt = now();
         return calendar.holidays[index];
       }
     }
@@ -329,7 +300,6 @@ export const academicConfigStore = {
       const before = calendar.holidays.length;
       calendar.holidays = calendar.holidays.filter((h) => h.id !== id);
       if (calendar.holidays.length !== before) {
-        calendar.updatedAt = now();
         return;
       }
     }

@@ -44,7 +44,9 @@ const keys = {
     ['academic_config', 'policies', sessionId, termId] as const,
 };
 
-function invalidateAcademicConfig(queryClient: ReturnType<typeof useQueryClient>) {
+function invalidateAcademicConfig(
+  queryClient: ReturnType<typeof useQueryClient>,
+) {
   queryClient.invalidateQueries({ queryKey: ['academic_config'] });
 }
 
@@ -112,7 +114,7 @@ export const useDeleteTerm = () => {
 export const useCalendars = (sessionId?: string, termId?: string) =>
   useQuery({
     queryKey: keys.calendars(sessionId, termId),
-    queryFn: () => getCalendars(sessionId, termId),
+    queryFn: () => getCalendars(),
     enabled: !!sessionId && !!termId,
   });
 

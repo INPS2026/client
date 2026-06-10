@@ -7,6 +7,7 @@ import {
   CreatePromotionPolicyPayload,
   CreateSessionPayload,
   CreateTermPayload,
+  GetCalendarsResponse,
   Holiday,
   PromotionPolicy,
   Session,
@@ -90,14 +91,25 @@ export const deleteTerm = (id: string) =>
     return null;
   }, 'Term deleted');
 
-export const getCalendars = (sessionId?: string, termId?: string) =>
-  run(() => academicConfigStore.getCalendars(sessionId, termId));
+export const getCalendars = async (): Promise<GetCalendarsResponse> => {
+  const response = await request({
+    url: '/admin/config/calendars',
+    method: 'GET',
+  });
+  return response;
+};
 
 export const getCalendar = (sessionId: string, termId: string) =>
-  run(() => academicConfigStore.getCalendar(sessionId, termId));
+  run(() => academicConfigStore.getCalendar(sessionId));
 
-export const createCalendar = (data: CreateCalendarPayload) =>
-  run(() => academicConfigStore.createCalendar(data), 'Calendar created');
+export const createCalendar = async (data: CreateCalendarPayload) => {
+  const res = await request({
+    url: '/admin/config/calendars',
+    method: 'POST',
+    data,
+  });
+  return res;
+};
 
 export const updateCalendar = (id: string, data: UpdateCalendarPayload) =>
   run(() => academicConfigStore.updateCalendar(id, data), 'Calendar updated');
@@ -108,17 +120,25 @@ export const deleteCalendar = (id: string) =>
     return null;
   }, 'Calendar deleted');
 
-export const createHoliday = (data: CreateHolidayPayload) =>
-  run(() => academicConfigStore.createHoliday(data), 'Holiday created');
+export const createHoliday = async (data: CreateHolidayPayload) => {
+  const res = await request({
+    url: '/admin/config/calendars/holidays',
+    method: 'POST',
+    data,
+  });
+  return res;
+};
 
 export const updateHoliday = (id: string, data: UpdateHolidayPayload) =>
   run(() => academicConfigStore.updateHoliday(id, data), 'Holiday updated');
 
-export const deleteHoliday = (id: string) =>
-  run(() => {
-    academicConfigStore.deleteHoliday(id);
-    return null;
-  }, 'Holiday deleted');
+export const deleteHoliday = async (id: string) => {
+  const res = await request({
+    url: `/admin/config/calendars/holidays/${id}`,
+    method: 'DELETE',
+  });
+  return res;
+};
 
 export const getPromotionPolicies = (sessionId?: string, termId?: string) =>
   run(() => academicConfigStore.getPromotionPolicies(sessionId, termId));

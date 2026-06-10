@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import {
-  useCalendar,
+  useCalendars,
   useCreateCalendar,
   useCreateHoliday,
   useDeleteHoliday,
@@ -40,13 +40,17 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { CalendarDays, LayoutGrid, List, Plus, Pencil, Trash2 } from 'lucide-react';
+import {
+  CalendarDays,
+  LayoutGrid,
+  List,
+  Plus,
+  Pencil,
+  Trash2,
+} from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
-import {
-  CalendarFormDialog,
-  HolidayFormDialog,
-} from './forms';
+import { CalendarFormDialog, HolidayFormDialog } from './forms';
 import {
   dateRangeDays,
   formatDate,
@@ -71,6 +75,7 @@ export function AcademicCalendarTab() {
 
   const selectedSession = sessions.find((s) => s.id === sessionId);
   const terms = selectedSession?.terms ?? [];
+  const selectedTerm = terms.find((t) => t.id === termId);
 
   useEffect(() => {
     if (!sessionId && sessions.length > 0) {
@@ -92,7 +97,7 @@ export function AcademicCalendarTab() {
     isError,
     error,
     refetch,
-  } = useCalendar(sessionId, termId);
+  } = useCalendars(sessionId, termId);
 
   const createCalendar = useCreateCalendar();
   const updateCalendar = useUpdateCalendar();
@@ -100,14 +105,25 @@ export function AcademicCalendarTab() {
   const updateHoliday = useUpdateHoliday();
   const deleteHoliday = useDeleteHoliday();
 
-  const calendar = calendarData?.data ?? null;
+  const calendars = calendarData?.data ?? [];
+
+  const selectedCalendar = useMemo(() => {
+    if (!selectedSession || !selectedTerm) return null;
+    return (
+      calendars.find(
+        (c) =>
+          c.academicYear === selectedSession.session &&
+          c.term === selectedTerm.term,
+      ) ?? null
+    );
+  }, [calendars, selectedSession, selectedTerm]);
 
   const holidayDates = useMemo(() => {
-    if (!calendar) return [];
-    return calendar.holidays.flatMap((h) =>
+    if (!selectedCalendar) return [];
+    return selectedCalendar.holidays.flatMap((h) =>
       dateRangeDays(h.startDate, h.endDate),
     );
-  }, [calendar]);
+  }, [selectedCalendar]);
 
   const holidayModifiers = useMemo(
     () => ({
@@ -156,7 +172,11 @@ export function AcademicCalendarTab() {
             ))}
           </SelectContent>
         </Select>
-        <Select value={termId} onValueChange={setTermId} disabled={!terms.length}>
+        <Select
+          value={termId}
+          onValueChange={setTermId}
+          disabled={!terms.length}
+        >
           <SelectTrigger className="w-full sm:w-48">
             <SelectValue placeholder="Select term" />
           </SelectTrigger>
@@ -170,9 +190,7 @@ export function AcademicCalendarTab() {
         </Select>
       </div>
 
-      {calendarLoading && (
-        <Skeleton className="h-64 w-full rounded-xl" />
-      )}
+      {calendarLoading && <Skeleton className="h-64 w-full rounded-xl" />}
 
       {isError && (
         <Alert variant="destructive">
@@ -180,38 +198,50 @@ export function AcademicCalendarTab() {
           <AlertDescription>
             {(error as { message?: string })?.message ?? 'Unknown error'}
           </AlertDescription>
-          <Button variant="outline" size="sm" className="mt-3" onClick={() => refetch()}>
+          <Button
+            variant="outline"
+            size="sm"
+            className="mt-3"
+            onClick={() => refetch()}
+          >
             Retry
           </Button>
         </Alert>
       )}
 
-      {!calendarLoading && !isError && !calendar && sessionId && termId && (
-        <Empty className="border">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <CalendarDays />
-            </EmptyMedia>
-            <EmptyTitle>No calendar for this session & term</EmptyTitle>
-            <EmptyDescription>
-              Create an academic calendar linked to the selected session and term.
-            </EmptyDescription>
-          </EmptyHeader>
-          <Button onClick={() => setCalendarDialog(true)}>
-            <Plus className="w-4 h-4" /> Create Calendar
-          </Button>
-        </Empty>
-      )}
+      {!calendarLoading &&
+        !isError &&
+        !selectedCalendar &&
+        sessionId &&
+        termId && (
+          <Empty className="border">
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <CalendarDays />
+              </EmptyMedia>
+              <EmptyTitle>No calendar for this session & term</EmptyTitle>
+              <EmptyDescription>
+                Create an academic calendar linked to the selected session and
+                term.
+              </EmptyDescription>
+            </EmptyHeader>
+            <Button onClick={() => setCalendarDialog(true)}>
+              <Plus className="w-4 h-4" /> Create Calendar
+            </Button>
+          </Empty>
+        )}
 
-      {calendar && (
+      {selectedCalendar && (
         <div className="space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-border bg-card p-4">
             <div>
               <p className="font-semibold text-foreground">
-                {calendar.academicYear} · {TERM_LABELS[calendar.term]}
+                {selectedCalendar.academicYear} ·{' '}
+                {TERM_LABELS[selectedCalendar.term]}
               </p>
               <p className="text-sm text-muted-foreground">
-                {formatDate(calendar.startDate)} – {formatDate(calendar.endDate)}
+                {formatDate(selectedCalendar.startDate)} –{' '}
+                {formatDate(selectedCalendar.endDate)}
               </p>
             </div>
             <div className="flex gap-2">
@@ -233,7 +263,7 @@ export function AcademicCalendarTab() {
 
           <div className="flex items-center justify-between gap-3">
             <p className="text-sm font-medium text-foreground">
-              Holidays ({calendar.holidays.length})
+              Holidays ({selectedCalendar.holidays.length})
             </p>
             <div className="flex rounded-lg border border-border p-0.5">
               <button
@@ -265,7 +295,7 @@ export function AcademicCalendarTab() {
 
           {holidayView === 'list' && (
             <div className="rounded-xl border border-border bg-card overflow-hidden">
-              {calendar.holidays.length === 0 ? (
+              {selectedCalendar.holidays.length === 0 ? (
                 <p className="py-10 text-center text-sm text-muted-foreground">
                   No holidays added yet.
                 </p>
@@ -288,12 +318,14 @@ export function AcademicCalendarTab() {
                     </tr>
                   </thead>
                   <tbody>
-                    {calendar.holidays.map((holiday) => (
+                    {selectedCalendar.holidays.map((holiday) => (
                       <tr
                         key={holiday.id}
                         className="border-b border-border last:border-0"
                       >
-                        <td className="py-3 px-4 font-medium">{holiday.name}</td>
+                        <td className="py-3 px-4 font-medium">
+                          {holiday.name}
+                        </td>
                         <td className="py-3 px-4 text-muted-foreground">
                           {formatDate(holiday.startDate)}
                           {holiday.endDate !== holiday.startDate &&
@@ -338,7 +370,7 @@ export function AcademicCalendarTab() {
               <div className="rounded-xl border border-border bg-card p-4 w-fit mx-auto lg:mx-0">
                 <Calendar
                   mode="single"
-                  defaultMonth={new Date(calendar.startDate + 'T00:00:00')}
+                  defaultMonth={new Date(selectedCalendar.startDate)}
                   modifiers={holidayModifiers}
                   modifiersClassNames={{
                     holiday: 'bg-amber-100 text-amber-900 rounded-md',
@@ -346,14 +378,14 @@ export function AcademicCalendarTab() {
                   disabled={(date) =>
                     !isDateInRange(
                       date,
-                      calendar.startDate,
-                      calendar.endDate,
+                      selectedCalendar.startDate,
+                      selectedCalendar.endDate,
                     )
                   }
                 />
               </div>
               <div className="flex-1 space-y-2">
-                {calendar.holidays.map((holiday) => (
+                {selectedCalendar.holidays.map((holiday) => (
                   <div
                     key={holiday.id}
                     className="rounded-lg border border-border px-3 py-2 text-sm"
@@ -378,26 +410,29 @@ export function AcademicCalendarTab() {
         open={calendarDialog}
         onOpenChange={setCalendarDialog}
         defaults={
-          calendar
-            ? { startDate: calendar.startDate, endDate: calendar.endDate }
-            : terms.find((t) => t.id === termId)
+          selectedCalendar
+            ? {
+                startDate: selectedCalendar.startDate,
+                endDate: selectedCalendar.endDate,
+              }
+            : selectedTerm
               ? {
-                  startDate: terms.find((t) => t.id === termId)!.startDate,
-                  endDate: terms.find((t) => t.id === termId)!.endDate,
+                  startDate: selectedTerm.startDate,
+                  endDate: selectedTerm.endDate,
                 }
               : undefined
         }
         onSubmit={async (v) => {
-          if (calendar) {
+          if (selectedCalendar) {
             const res = await updateCalendar.mutateAsync({
-              id: calendar.id,
+              id: selectedCalendar.id,
               data: v,
             });
             toast.success(res.message);
           } else {
             const res = await createCalendar.mutateAsync({
-              sessionId,
-              termId,
+              academicYear: selectedSession?.session ?? '',
+              term: selectedTerm?.term ?? 'FIRST_TERM',
               ...v,
             });
             toast.success(res.message);
@@ -420,7 +455,7 @@ export function AcademicCalendarTab() {
             : undefined
         }
         onSubmit={async (v) => {
-          if (!calendar) return;
+          if (!selectedCalendar) return;
           if (holidayDialog.holiday) {
             const res = await updateHoliday.mutateAsync({
               id: holidayDialog.holiday.id,
@@ -429,7 +464,7 @@ export function AcademicCalendarTab() {
             toast.success(res.message);
           } else {
             const res = await createHoliday.mutateAsync({
-              calendarId: calendar.id,
+              calendarId: selectedCalendar.id,
               ...v,
             });
             toast.success(res.message);
