@@ -8,6 +8,7 @@ import {
   CreateSessionPayload,
   CreateTermPayload,
   GetCalendarsResponse,
+  GetPromotionPoliciesResponse,
   Holiday,
   PromotionPolicy,
   Session,
@@ -140,8 +141,14 @@ export const deleteHoliday = async (id: string) => {
   return res;
 };
 
-export const getPromotionPolicies = (sessionId?: string, termId?: string) =>
-  run(() => academicConfigStore.getPromotionPolicies(sessionId, termId));
+export const getPromotionPolicies =
+  async (): Promise<GetPromotionPoliciesResponse> => {
+    const res = await request({
+      url: '/admin/config/policy',
+      method: 'GET',
+    });
+    return res;
+  };
 
 export const createPromotionPolicy = (data: CreatePromotionPolicyPayload) =>
   run(

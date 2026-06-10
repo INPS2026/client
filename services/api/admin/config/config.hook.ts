@@ -178,7 +178,7 @@ export const useDeleteHoliday = () => {
 export const usePromotionPolicies = (sessionId?: string, termId?: string) =>
   useQuery({
     queryKey: keys.policies(sessionId, termId),
-    queryFn: () => getPromotionPolicies(sessionId, termId),
+    queryFn: () => getPromotionPolicies(),
     enabled: !!sessionId && !!termId,
   });
 

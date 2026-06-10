@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   useCreatePromotionPolicy,
   useDeletePromotionPolicy,
@@ -84,7 +84,15 @@ export function PromotionPolicyTab() {
   const deletePolicy = useDeletePromotionPolicy();
 
   const policies = policiesData?.data ?? [];
-  const currentPolicy = policies[0] ?? null;
+  const currentPolicy = useMemo(() => {
+    return (
+      policies.find(
+        (p) =>
+          p.academicYear === selectedSession?.session &&
+          p.term === selectedSession?.terms.find((t) => t.id === termId)?.term,
+      ) ?? null
+    );
+  }, [policies, selectedSession, termId, sessions]);
 
   if (sessionsLoading) {
     return (
@@ -127,7 +135,11 @@ export function PromotionPolicyTab() {
               ))}
             </SelectContent>
           </Select>
-          <Select value={termId} onValueChange={setTermId} disabled={!terms.length}>
+          <Select
+            value={termId}
+            onValueChange={setTermId}
+            disabled={!terms.length}
+          >
             <SelectTrigger className="w-full sm:w-48">
               <SelectValue placeholder="Select term" />
             </SelectTrigger>
@@ -155,7 +167,12 @@ export function PromotionPolicyTab() {
           <AlertDescription>
             {(error as { message?: string })?.message ?? 'Unknown error'}
           </AlertDescription>
-          <Button variant="outline" size="sm" className="mt-3" onClick={() => refetch()}>
+          <Button
+            variant="outline"
+            size="sm"
+            className="mt-3"
+            onClick={() => refetch()}
+          >
             Retry
           </Button>
         </Alert>
@@ -169,8 +186,8 @@ export function PromotionPolicyTab() {
             </EmptyMedia>
             <EmptyTitle>No promotion policy</EmptyTitle>
             <EmptyDescription>
-              Define pass marks, attendance requirements, and promotion rules for
-              the selected session and term.
+              Define pass marks, attendance requirements, and promotion rules
+              for the selected session and term.
             </EmptyDescription>
           </EmptyHeader>
           <Button onClick={() => setPolicyDialog({ open: true })}>
@@ -184,7 +201,8 @@ export function PromotionPolicyTab() {
           <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 bg-muted/30">
             <div>
               <p className="font-semibold text-foreground">
-                {currentPolicy.academicYear} · {TERM_LABELS[currentPolicy.term]}
+                {currentPolicy.academicYear} ·{' '}
+                {TERM_LABELS[currentPolicy.term]}
               </p>
               <p className="text-xs text-muted-foreground">
                 Promotion policy configuration
@@ -227,7 +245,10 @@ export function PromotionPolicyTab() {
                   currentPolicy.requireParentalConsent ? 'Yes' : 'No',
                 ],
               ].map(([label, value]) => (
-                <tr key={label} className="border-b border-border last:border-0">
+                <tr
+                  key={label}
+                  className="border-b border-border last:border-0"
+                >
                   <td className="py-3 px-4 text-muted-foreground w-1/2">
                     {label}
                   </td>
