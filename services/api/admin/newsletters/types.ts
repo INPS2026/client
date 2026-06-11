@@ -1,0 +1,20 @@
+export const NEWSLETTER_TYPES = ['NEWSLETTER', 'ANNOUNCEMENT'] as const;
+export type NewsLetterType = (typeof NEWSLETTER_TYPES)[number];
+
+export const NEWSLETTER_TARGETS = ['ALL', 'PARENT', 'STAFF'] as const;
+export type NewsletterTarget = (typeof NEWSLETTER_TARGETS)[number];
+
+export const NEWSLETTER_STATUSES = ['DRAFT', 'PUBLISHED'] as const;
+export type NewsletterStatus = (typeof NEWSLETTER_STATUSES)[number];
+
+export interface Newsletter {
+  id: string;
+  title: string;
+  content: string;
+  type: NewsLetterType;
+  target: NewsletterTarget;
+  status: NewsletterStatus;
+  publishedAt: Date;
+  sentAt: Date;
+  createdAt: Date;
+}
