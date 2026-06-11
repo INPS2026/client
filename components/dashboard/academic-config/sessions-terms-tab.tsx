@@ -2,6 +2,7 @@
 
 import { Fragment, useState } from 'react';
 import {
+  useChangeTermStatus,
   useCreateSession,
   useCreateTerm,
   useDeleteSession,
@@ -14,6 +15,13 @@ import {
 import { SessionWithTerms, Term } from '@/services/api/admin/config/type';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -61,6 +69,7 @@ export function SessionsTermsTab() {
   const setActive = useSetActiveSession();
   const createTerm = useCreateTerm();
   const updateTerm = useUpdateTerm();
+  const changeTermStatus = useChangeTermStatus();
   const deleteTerm = useDeleteTerm();
 
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
@@ -78,6 +87,9 @@ export function SessionsTermsTab() {
     | { type: 'term'; id: string; label: string }
     | null
   >(null);
+  const [termStatusDrafts, setTermStatusDrafts] = useState<
+    Record<string, Term['status']>
+  >({});
 
   const sessions = data?.data ?? [];
 
@@ -282,6 +294,53 @@ export function SessionsTermsTab() {
                         </td>
                         <td className="py-2.5 px-4">
                           <div className="flex justify-end gap-1">
+                            <Select
+                              value={termStatusDrafts[term.id] ?? term.status}
+                              onValueChange={(value) =>
+                                setTermStatusDrafts((drafts) => ({
+                                  ...drafts,
+                                  [term.id]: value as Term['status'],
+                                }))
+                              }
+                            >
+                              <SelectTrigger className="h-8 w-32 text-xs">
+                                <SelectValue placeholder="Status" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="UPCOMING">
+                                  Upcoming
+                                </SelectItem>
+                                <SelectItem value="CURRENT">Current</SelectItem>
+                                <SelectItem value="COMPLETED">
+                                  Completed
+                                </SelectItem>
+                              </SelectContent>
+                            </Select>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              disabled={
+                                changeTermStatus.isPending ||
+                                (termStatusDrafts[term.id] ?? term.status) ===
+                                  term.status
+                              }
+                              onClick={async () => {
+                                const nextStatus =
+                                  termStatusDrafts[term.id] ?? term.status;
+                                const res = await changeTermStatus.mutateAsync({
+                                  id: term.id,
+                                  data: {
+                                    status: nextStatus,
+                                    sessionId: session.id,
+                                  },
+                                });
+                                toast.success(
+                                  res.message ?? 'Term status updated',
+                                );
+                              }}
+                            >
+                              Set
+                            </Button>
                             <Button
                               size="sm"
                               variant="ghost"

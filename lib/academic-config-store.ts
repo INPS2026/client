@@ -306,23 +306,26 @@ export const academicConfigStore = {
     throw new Error('Holiday not found');
   },
 
-  getPromotionPolicies(sessionId?: string, termId?: string): PromotionPolicy[] {
+  getPromotionPolicies(academicYear?: string, term?: string): PromotionPolicy[] {
     return policies.filter(
       (p) =>
-        (!sessionId || p.sessionId === sessionId) &&
-        (!termId || p.termId === termId),
+        (!academicYear || p.academicYear === academicYear) &&
+        (!term || p.term === term),
     );
   },
 
   createPromotionPolicy(
     payload: CreatePromotionPolicyPayload,
   ): PromotionPolicy {
-    const session = sessions.find((s) => s.id === payload.sessionId);
-    const term = terms.find((t) => t.id === payload.termId);
+    const session = sessions.find((s) => s.session === payload.academicYear);
+    const term = terms.find(
+      (t) => t.term === payload.term && t.sessionId === session?.id,
+    );
     if (!session || !term) throw new Error('Session or term not found');
 
     const existing = policies.find(
-      (p) => p.sessionId === payload.sessionId && p.termId === payload.termId,
+      (p) =>
+        p.academicYear === payload.academicYear && p.term === payload.term,
     );
     if (existing) {
       throw new Error(
@@ -332,9 +335,9 @@ export const academicConfigStore = {
 
     const created: PromotionPolicy = {
       id: uid(),
-      academicYear: session.session,
-      term: term.term,
       ...payload,
+      sessionId: session.id,
+      termId: term.id,
       createdAt: now(),
       updatedAt: now(),
     };

@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  changeTermStatus,
   createCalendar,
   createHoliday,
   createPromotionPolicy,
@@ -27,7 +28,9 @@ import {
   CreatePromotionPolicyPayload,
   CreateSessionPayload,
   CreateTermPayload,
+  ChangeTermStatusPayload,
   PromotionPoliciesParams,
+  TermEnum,
   UpdateCalendarPayload,
   UpdateHolidayPayload,
   UpdatePromotionPolicyPayload,
@@ -42,7 +45,7 @@ const keys = {
   calendar: (sessionId: string, termId: string) =>
     ['academic_config', 'calendar', sessionId, termId] as const,
   allPolicies: ['academic_config', 'policies', 'all'] as const,
-  policy: (session: string, term: string) =>
+  policy: (session: string, term?: TermEnum) =>
     ['academic_config', 'policy', session, term] as const,
 };
 
@@ -101,6 +104,20 @@ export const useUpdateTerm = () => {
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: UpdateTermPayload }) =>
       updateTerm(id, data),
+    onSuccess: () => invalidateAcademicConfig(qc),
+  });
+};
+
+export const useChangeTermStatus = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      data,
+    }: {
+      id: string;
+      data: ChangeTermStatusPayload;
+    }) => changeTermStatus(id, data),
     onSuccess: () => invalidateAcademicConfig(qc),
   });
 };
@@ -183,10 +200,15 @@ export const usePromotionPolicies = () =>
     queryFn: () => getPromotionPolicies(),
   });
 
-export const usePromotionPolicy = (session: string, term: string) =>
+export const usePromotionPolicy = (session: string, term?: TermEnum) =>
   useQuery({
     queryKey: keys.policy(session, term),
-    queryFn: () => getPromotionPolicies({ academicYear: session, term }),
+    queryFn: () => {
+      if (!term) {
+        throw new Error('Term is required');
+      }
+      return getPromotionPolicies({ academicYear: session, term });
+    },
     enabled: !!session && !!term,
   });
 

@@ -172,7 +172,7 @@ export function PromotionPolicyTab() {
     refetch: refetchTermPolicy,
   } = usePromotionPolicy(
     selectedSession?.session ?? '',
-    selectedTerm?.term ?? '',
+    selectedTerm?.term,
   );
 
   const createPolicy = useCreatePromotionPolicy();

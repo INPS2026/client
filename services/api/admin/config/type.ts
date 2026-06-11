@@ -77,6 +77,10 @@ export type CreateTermPayload = {
   sessionId: string;
 };
 export type UpdateTermPayload = Partial<Omit<CreateTermPayload, 'sessionId'>>;
+export type ChangeTermStatusPayload = {
+  status: TermStatus;
+  sessionId: string;
+};
 
 export type CreateCalendarPayload = {
   academicYear: string;
@@ -101,7 +105,7 @@ export type UpdateHolidayPayload = Partial<
 
 export type CreatePromotionPolicyPayload = {
   academicYear: string;
-  term: string;
+  term: TermEnum;
   passMark: number;
   creditMark: number;
   distinctionMark: number;
@@ -110,12 +114,11 @@ export type CreatePromotionPolicyPayload = {
   maxStudentsPerClass: number;
   requireParentalConsent: boolean;
 };
-export type UpdatePromotionPolicyPayload = Partial<
-  Omit<CreatePromotionPolicyPayload, 'sessionId' | 'termId'>
->;
+export type UpdatePromotionPolicyPayload =
+  Partial<CreatePromotionPolicyPayload>;
 export type PromotionPoliciesParams = {
   academicYear: string;
-  term: string;
+  term: TermEnum;
 };
 
 // --- API responses ---

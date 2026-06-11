@@ -7,6 +7,7 @@ import {
   CreatePromotionPolicyPayload,
   CreateSessionPayload,
   CreateTermPayload,
+  ChangeTermStatusPayload,
   GetCalendarsResponse,
   PromotionPoliciesParams,
   GetPromotionPoliciesResponse,
@@ -86,6 +87,18 @@ export const createTerm = async (data: CreateTermPayload) => {
 
 export const updateTerm = (id: string, data: UpdateTermPayload) =>
   run(() => academicConfigStore.updateTerm(id, data), 'Term updated');
+
+export const changeTermStatus = async (
+  id: string,
+  data: ChangeTermStatusPayload,
+) => {
+  const response = await request({
+    url: `/admin/config/terms/${id}/status`,
+    method: 'PATCH',
+    data,
+  });
+  return response;
+};
 
 export const deleteTerm = (id: string) =>
   run(() => {
