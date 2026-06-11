@@ -142,6 +142,11 @@ const ALL_NAV = [
         label: 'Promotion Policy',
         href: '/dashboard/academic-config/promotion',
       },
+      {
+        key: 'class-management',
+        label: 'Class Management',
+        href: '/dashboard/academic-config/classes',
+      },
     ],
   },
 ];
@@ -310,3 +315,4 @@ export function Sidebar() {
     </aside>
   );
 }
+

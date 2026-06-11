@@ -4,7 +4,7 @@ export type TermEnum = (typeof TERM_ENUMS)[number];
 export const TERM_STATUSES = ['CURRENT', 'UPCOMING', 'COMPLETED'] as const;
 export type TermStatus = (typeof TERM_STATUSES)[number];
 
-export const HOLIDAY_TYPES = ['PUBLIC', 'SCHOOL', 'RELIGIOUS'] as const;
+export const HOLIDAY_TYPES = ['PUBLIC', 'SCHOOL', 'RELIGIOUS', 'EXAM'] as const;
 export type HolidayType = (typeof HOLIDAY_TYPES)[number];
 
 export interface Session {

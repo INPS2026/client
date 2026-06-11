@@ -20,6 +20,7 @@ export const HOLIDAY_TYPE_LABELS: Record<HolidayType, string> = {
   PUBLIC: 'Public Holiday',
   SCHOOL: 'School Break',
   RELIGIOUS: 'Religious Holiday',
+  EXAM: 'Exam Period',
 };
 
 export function formatDate(date: string) {
