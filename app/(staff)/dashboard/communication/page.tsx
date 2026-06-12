@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Topbar } from '@/components/dashboard/topbar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -19,6 +19,25 @@ import {
 import { PlusCircle, MessageSquare, Send, Megaphone } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
+import {
+  useCreateNewsLetter,
+  useDeleteNewsletter,
+  useNewsLetters,
+  usePublishNewsletter,
+  useSendNewsletter,
+  useUpdateNewsletter,
+} from '@/services/api/admin/newsletters/newsletters.hook';
+import { z } from 'zod';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Controller, useForm } from 'react-hook-form';
+import { Field, FieldError, FieldLabel } from '@/components/ui/field';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 const targetColors: Record<NewsletterTarget, string> = {
   ALL: 'bg-violet-100 text-violet-700',
@@ -36,152 +55,129 @@ const typeColors: Record<NewsLetterType, string> = {
   NEWSLETTER: 'bg-teal-100 text-teal-700',
 };
 
-const initialNewsletters: Newsletter[] = [
-  {
-    id: 'nl-1',
-    title: 'Welcome Back: First Week Plan',
-    content:
-      'Classes resume on Monday. Please review the timetable updates and ensure attendance is marked before 9am.',
-    type: 'ANNOUNCEMENT',
-    target: 'STAFF',
-    status: 'DRAFT',
-    publishedAt: new Date(),
-    sentAt: new Date(),
-    createdAt: new Date(),
-  },
-  {
-    id: 'nl-2',
-    title: 'Term Opening Bulletin',
-    content:
-      'Dear parents, welcome to the new term. Kindly complete fee clearance and uniform checks by end of week.',
-    type: 'NEWSLETTER',
-    target: 'PARENT',
-    status: 'PUBLISHED',
-    publishedAt: new Date(),
-    sentAt: new Date(),
-    createdAt: new Date(),
-  },
-];
-
-type NewsletterFormState = {
-  title: string;
-  content: string;
-  type: NewsLetterType;
-  target: NewsletterTarget;
-};
-
-const emptyForm: NewsletterFormState = {
-  title: '',
-  content: '',
-  type: 'ANNOUNCEMENT',
-  target: 'ALL',
-};
+const formSchema = z.object({
+  title: z.string().min(1, { message: 'Title is required' }),
+  content: z.string().min(1, { message: 'Content is required' }),
+  type: z.enum(NEWSLETTER_TYPES),
+  target: z.enum(NEWSLETTER_TARGETS),
+  status: z.enum(NEWSLETTER_STATUSES),
+});
 
 export default function CommunicationPage() {
-  const [newsletters, setNewsletters] = useState<Newsletter[]>(initialNewsletters);
+  const { data: newsletters, isLoading } = useNewsLetters();
   const [search, setSearch] = useState('');
-  const [targetFilter, setTargetFilter] = useState<'ALL' | NewsletterTarget>('ALL');
-  const [statusFilter, setStatusFilter] = useState<'ALL' | NewsletterStatus>('ALL');
+  const [targetFilter, setTargetFilter] = useState<'ALL' | NewsletterTarget>(
+    'ALL',
+  );
+  const [statusFilter, setStatusFilter] = useState<'ALL' | NewsletterStatus>(
+    'ALL',
+  );
   const [composing, setComposing] = useState(false);
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [form, setForm] = useState<NewsletterFormState>(emptyForm);
+  const [editing, setEditing] = useState<Newsletter | null>(null);
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      title: '',
+      content: '',
+      type: 'ANNOUNCEMENT',
+      target: 'ALL',
+      status: 'DRAFT',
+    },
+  });
+
+  useEffect(() => {
+    if (!editing) return;
+    form.reset({
+      title: editing.title,
+      content: editing.content,
+      type: editing.type,
+      target: editing.target,
+      status: editing.status,
+    });
+  }, [editing, form]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return newsletters.filter((item) => {
-      const matchSearch =
-        q.length === 0 ||
-        item.title.toLowerCase().includes(q) ||
-        item.content.toLowerCase().includes(q);
-      const matchTarget = targetFilter === 'ALL' || item.target === targetFilter;
-      const matchStatus = statusFilter === 'ALL' || item.status === statusFilter;
-      return matchSearch && matchTarget && matchStatus;
-    });
-  }, [newsletters, search, targetFilter, statusFilter]);
+    return (
+      newsletters?.data?.filter((item) => {
+        const matchSearch =
+          q.length === 0 ||
+          item.title.toLowerCase().includes(q) ||
+          item.content.toLowerCase().includes(q);
+        const matchTarget =
+          targetFilter === 'ALL' || item.target === targetFilter;
+        const matchStatus =
+          statusFilter === 'ALL' || item.status === statusFilter;
+        return matchSearch && matchTarget && matchStatus;
+      }) ?? []
+    );
+  }, [newsletters?.data, search, targetFilter, statusFilter]);
+
+  const createNewsletter = useCreateNewsLetter();
+  const updateNewsletter = useUpdateNewsletter();
+  const deleteNewsletter = useDeleteNewsletter();
+  const publishNewsletter = usePublishNewsletter();
+  const sendNewsletter = useSendNewsletter();
 
   const resetComposer = () => {
-    setForm(emptyForm);
-    setEditingId(null);
+    form.reset({
+      title: '',
+      content: '',
+      type: 'ANNOUNCEMENT',
+      target: 'ALL',
+      status: 'DRAFT',
+    });
+    setEditing(null);
     setComposing(false);
   };
 
-  const handleCreateOrUpdate = () => {
-    if (!form.title.trim() || !form.content.trim()) {
-      toast.error('Title and content are required');
+  const handleCreateOrUpdate = async (payload: z.infer<typeof formSchema>) => {
+    if (editing) {
+      const response = await updateNewsletter.mutateAsync({
+        id: editing.id,
+        payload,
+      });
+      if (response.success) {
+        toast.success(response.message ?? 'Newsletter updated');
+        resetComposer();
+      }
       return;
     }
 
-    if (editingId) {
-      setNewsletters((prev) =>
-        prev.map((item) =>
-          item.id === editingId
-            ? { ...item, ...form }
-            : item,
-        ),
-      );
-      toast.success('Communication updated');
-    } else {
-      const created: Newsletter = {
-        id: `nl-${Date.now()}`,
-        title: form.title.trim(),
-        content: form.content.trim(),
-        type: form.type,
-        target: form.target,
-        status: 'DRAFT',
-        publishedAt: new Date(),
-        sentAt: new Date(),
-        createdAt: new Date(),
-      };
-      setNewsletters((prev) => [created, ...prev]);
-      toast.success('Communication created');
+    const response = await createNewsletter.mutateAsync(payload);
+    if (response.success) {
+      toast.success(response.message ?? 'Newsletter created');
+      resetComposer();
     }
-    resetComposer();
   };
 
   const handleEdit = (item: Newsletter) => {
-    setEditingId(item.id);
-    setForm({
-      title: item.title,
-      content: item.content,
-      type: item.type,
-      target: item.target,
-    });
+    setEditing(item);
     setComposing(true);
   };
 
-  const handleDelete = (id: string) => {
-    setNewsletters((prev) => prev.filter((item) => item.id !== id));
-    if (editingId === id) {
+  const handleDelete = async (_id: string) => {
+    const response = await deleteNewsletter.mutateAsync(_id);
+    if (response.success) {
+      toast.success(response.message ?? 'Newsletter deleted');
       resetComposer();
     }
-    toast.success('Communication deleted');
   };
 
-  const handlePublish = (id: string) => {
-    setNewsletters((prev) =>
-      prev.map((item) =>
-        item.id === id
-          ? { ...item, status: 'PUBLISHED', publishedAt: new Date() }
-          : item,
-      ),
-    );
-    toast.success('Announcement published');
+  const handlePublish = async (_id: string) => {
+    const response = await publishNewsletter.mutateAsync(_id);
+    if (response.success) {
+      toast.success(response.message ?? 'Newsletter published');
+      resetComposer();
+    }
   };
 
-  const handleSend = (id: string) => {
-    setNewsletters((prev) =>
-      prev.map((item) =>
-        item.id === id
-          ? {
-              ...item,
-              status: 'PUBLISHED',
-              publishedAt: item.publishedAt ?? new Date(),
-              sentAt: new Date(),
-            }
-          : item,
-      ),
-    );
-    toast.success('Announcement sent');
+  const handleSend = async (_id: string) => {
+    const response = await sendNewsletter.mutateAsync(_id);
+    if (response.success) {
+      toast.success(response.message ?? 'Newsletter sent');
+      resetComposer();
+    }
   };
 
   return (
@@ -246,152 +242,219 @@ export default function CommunicationPage() {
         </div>
 
         {composing && (
-          <div className="bg-card border border-primary/30 rounded-xl p-5 flex flex-col gap-4">
+          <form
+            onSubmit={form.handleSubmit(handleCreateOrUpdate)}
+            className="bg-card border border-primary/30 rounded-xl p-5 flex flex-col gap-4"
+          >
             <div className="flex items-center gap-2">
               <Megaphone className="w-4 h-4 text-primary" />
               <p className="text-sm font-semibold text-foreground">
-                {editingId ? 'Edit Communication' : 'Create Communication'}
+                {editing ? 'Edit Communication' : 'Create Communication'}
               </p>
             </div>
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="news-title">Title</Label>
-              <Input
-                id="news-title"
-                placeholder="Title..."
-                value={form.title}
-                onChange={(e) =>
-                  setForm((prev) => ({ ...prev, title: e.target.value }))
-                }
+            <Controller
+              control={form.control}
+              name="title"
+              render={({ field, fieldState }) => (
+                <Field
+                  className="flex flex-col gap-2"
+                  data-invalid={fieldState.invalid}
+                >
+                  <FieldLabel htmlFor={field.name}>Title</FieldLabel>
+                  <Input
+                    {...field}
+                    id={field.name}
+                    placeholder="Title..."
+                    aria-invalid={fieldState.invalid}
+                  />
+                  {fieldState.error && (
+                    <FieldError errors={[fieldState.error]} />
+                  )}
+                </Field>
+              )}
+            />
+            <Controller
+              control={form.control}
+              name="content"
+              render={({ field, fieldState }) => (
+                <Field
+                  className="flex flex-col gap-2"
+                  data-invalid={fieldState.invalid}
+                >
+                  <FieldLabel htmlFor={field.name}>Content</FieldLabel>
+                  <Textarea
+                    {...field}
+                    id={field.name}
+                    placeholder="Content..."
+                    aria-invalid={fieldState.invalid}
+                  />
+                  {fieldState.error && (
+                    <FieldError errors={[fieldState.error]} />
+                  )}
+                </Field>
+              )}
+            />
+            <div className="grid grid-cols-2 gap-3">
+              <Controller
+                control={form.control}
+                name="type"
+                render={({ field, fieldState }) => (
+                  <Field>
+                    <FieldLabel htmlFor={field.name}>Type</FieldLabel>
+                    <Select
+                      name={field.name}
+                      value={field.value}
+                      onValueChange={field.onChange}
+                    >
+                      <SelectTrigger
+                        id={field.name}
+                        aria-invalid={fieldState.invalid}
+                        className="h-9 px-3 text-sm rounded-lg border border-border bg-background text-foreground"
+                      >
+                        <SelectValue placeholder="Select Type" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {NEWSLETTER_TYPES.map((type) => (
+                          <SelectItem key={type} value={type}>
+                            {type}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    {fieldState.error && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
+                  </Field>
+                )}
+              />
+              <Controller
+                control={form.control}
+                name="target"
+                render={({ field, fieldState }) => (
+                  <Field>
+                    <FieldLabel htmlFor={field.name}>Target</FieldLabel>
+                    <Select
+                      name={field.name}
+                      value={field.value}
+                      onValueChange={field.onChange}
+                    >
+                      <SelectTrigger
+                        id={field.name}
+                        aria-invalid={fieldState.invalid}
+                        className="h-9 px-3 text-sm rounded-lg border border-border bg-background text-foreground"
+                      >
+                        <SelectValue placeholder="Select Target" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {NEWSLETTER_TARGETS.map((target) => (
+                          <SelectItem key={target} value={target}>
+                            {target}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    {fieldState.error && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
+                  </Field>
+                )}
               />
             </div>
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="news-content">Content</Label>
-              <Textarea
-                id="news-content"
-                rows={4}
-                placeholder="Write your message..."
-                value={form.content}
-                onChange={(e) =>
-                  setForm((prev) => ({ ...prev, content: e.target.value }))
-                }
-              />
-            </div>
-            <div className="flex items-center gap-3 flex-wrap">
-              <select
-                className="h-9 px-3 text-sm rounded-lg border border-border bg-background text-foreground"
-                value={form.type}
-                onChange={(e) =>
-                  setForm((prev) => ({
-                    ...prev,
-                    type: e.target.value as NewsLetterType,
-                  }))
-                }
-              >
-                {NEWSLETTER_TYPES.map((type) => (
-                  <option key={type} value={type}>
-                    {type}
-                  </option>
-                ))}
-              </select>
-              <select
-                className="h-9 px-3 text-sm rounded-lg border border-border bg-background text-foreground"
-                value={form.target}
-                onChange={(e) =>
-                  setForm((prev) => ({
-                    ...prev,
-                    target: e.target.value as NewsletterTarget,
-                  }))
-                }
-              >
-                {NEWSLETTER_TARGETS.map((target) => (
-                  <option key={target} value={target}>
-                    {target}
-                  </option>
-                ))}
-              </select>
-              <Button
-                size="sm"
-                onClick={handleCreateOrUpdate}
-                className="ml-auto"
-              >
-                {editingId ? 'Save Changes' : 'Create'}
-              </Button>
-            </div>
-          </div>
+            <Button
+              size="sm"
+              type="submit"
+              disabled={
+                form.formState.isSubmitting || createNewsletter.isPending
+              }
+              className="ml-auto"
+            >
+              {editing ? 'Save Changes' : 'Create'}
+            </Button>
+          </form>
         )}
 
         <div className="flex-1 overflow-auto flex flex-col gap-3">
-          {filtered.map((item) => (
-            <div
-              key={item.id}
-              className="bg-card border border-border rounded-xl p-5 flex flex-col gap-3"
-            >
-              <div className="flex items-start justify-between gap-3 flex-wrap">
-                <div className="flex items-start gap-3">
-                  <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-                    <MessageSquare className="w-4 h-4 text-primary" />
-                  </div>
-                  <div>
-                    <p className="font-semibold text-foreground leading-tight">
-                      {item.title}
-                    </p>
-                    <p className="text-xs text-muted-foreground mt-0.5">
-                      Created{' '}
-                      {new Date(item.createdAt).toLocaleDateString('en-GB', {
-                        day: 'numeric',
-                        month: 'short',
-                        year: 'numeric',
-                      })}
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2 flex-wrap">
-                  <Badge className={cn('text-xs', typeColors[item.type])}>
-                    {item.type}
-                  </Badge>
-                  <Badge className={cn('text-xs', targetColors[item.target])}>
-                    {item.target}
-                  </Badge>
-                  <Badge className={cn('text-xs', statusColors[item.status])}>
-                    {item.status}
-                  </Badge>
-                </div>
-              </div>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                {item.content}
-              </p>
-              <div className="flex items-center gap-2 flex-wrap">
-                <Button size="sm" variant="outline" onClick={() => handleEdit(item)}>
-                  Edit
-                </Button>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="text-destructive border-destructive/40 hover:bg-destructive/10"
-                  onClick={() => handleDelete(item.id)}
-                >
-                  Delete
-                </Button>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={item.status === 'PUBLISHED'}
-                  onClick={() => handlePublish(item.id)}
-                >
-                  Publish
-                </Button>
-                <Button
-                  size="sm"
-                  className="gap-1"
-                  onClick={() => handleSend(item.id)}
-                >
-                  <Send className="w-3.5 h-3.5" />
-                  Send
-                </Button>
-              </div>
+          {isLoading && (
+            <div className="flex-1 flex items-center justify-center py-20 text-muted-foreground">
+              Loading newsletters...
             </div>
-          ))}
-          {filtered.length === 0 && (
+          )}
+          {!isLoading &&
+            filtered.map((item) => (
+              <div
+                key={item.id}
+                className="bg-card border border-border rounded-xl p-5 flex flex-col gap-3"
+              >
+                <div className="flex items-start justify-between gap-3 flex-wrap">
+                  <div className="flex items-start gap-3">
+                    <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                      <MessageSquare className="w-4 h-4 text-primary" />
+                    </div>
+                    <div>
+                      <p className="font-semibold text-foreground leading-tight">
+                        {item.title}
+                      </p>
+                      <p className="text-xs text-muted-foreground mt-0.5">
+                        Created{' '}
+                        {new Date(item.createdAt).toLocaleDateString('en-GB', {
+                          day: 'numeric',
+                          month: 'short',
+                          year: 'numeric',
+                        })}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <Badge className={cn('text-xs', typeColors[item.type])}>
+                      {item.type}
+                    </Badge>
+                    <Badge className={cn('text-xs', targetColors[item.target])}>
+                      {item.target}
+                    </Badge>
+                    <Badge className={cn('text-xs', statusColors[item.status])}>
+                      {item.status}
+                    </Badge>
+                  </div>
+                </div>
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  {item.content}
+                </p>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => handleEdit(item)}
+                  >
+                    Edit
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="text-destructive border-destructive/40 hover:bg-destructive/10"
+                    onClick={() => handleDelete(item.id)}
+                  >
+                    Delete
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={item.status === 'PUBLISHED'}
+                    onClick={() => handlePublish(item.id)}
+                  >
+                    Publish
+                  </Button>
+                  <Button
+                    size="sm"
+                    className="gap-1"
+                    onClick={() => handleSend(item.id)}
+                  >
+                    <Send className="w-3.5 h-3.5" />
+                    Send
+                  </Button>
+                </div>
+              </div>
+            ))}
+          {!isLoading && filtered.length === 0 && (
             <div className="flex-1 flex items-center justify-center py-20 text-muted-foreground">
               No communication records found.
             </div>

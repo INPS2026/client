@@ -1,3 +1,5 @@
+import { ApiResponse } from '../../types';
+
 export const NEWSLETTER_TYPES = ['NEWSLETTER', 'ANNOUNCEMENT'] as const;
 export type NewsLetterType = (typeof NEWSLETTER_TYPES)[number];
 
@@ -18,3 +20,14 @@ export interface Newsletter {
   sentAt: Date;
   createdAt: Date;
 }
+
+export type GetNewsLettersRequestParams = Omit<
+  Newsletter,
+  'id' | 'createdAt' | 'publishedAt' | 'sentAt'
+>;
+export type CreateNewsLetterPayload = GetNewsLettersRequestParams;
+export type UpdateNewsletterPayload = Omit<
+  Newsletter,
+  'id' | 'createdAt' | 'publishedAt' | 'sentAt' | 'type'
+>;
+export type GetNewsLettersResponse = ApiResponse<Newsletter[]>;
