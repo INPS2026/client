@@ -17,7 +17,7 @@ let classesDb: Class[] = [
   {
     id: 'cls-nur-1',
     name: 'Nursery 1',
-    level: 'NURSERY',
+    level: 'NURSERY_1',
     status: 'ACTIVE',
     sections: [
       {
@@ -36,7 +36,7 @@ let classesDb: Class[] = [
   {
     id: 'cls-pry-4',
     name: 'Primary 4',
-    level: 'PRIMARY',
+    level: 'PRIMARY_4',
     status: 'ACTIVE',
     sections: [
       {
@@ -74,39 +74,32 @@ export const getClass = async (id: string): Promise<GetClassResponse> => {
 export const createClass = async (
   payload: CreateClassPayload,
 ): Promise<GetClassResponse> => {
-  await wait();
-  const created: Class = {
-    id: makeId(),
-    name: payload.name,
-    level: payload.level,
-    status: payload.status,
-    sections: [],
-  };
-  classesDb = [created, ...classesDb];
-  return { success: true, message: 'Class created', data: created };
+  const res = await request({
+    url: '/admin/classes',
+    method: 'POST',
+    data: payload,
+  });
+  return res;
 };
 
 export const updateClass = async (
   id: string,
   payload: UpdateClassPayload,
 ): Promise<GetClassResponse> => {
-  await wait();
-  const idx = classesDb.findIndex((c) => c.id === id);
-  if (idx === -1) {
-    throw { message: 'Class not found', status: 404 };
-  }
-  classesDb[idx] = { ...classesDb[idx], ...payload };
-  return { success: true, message: 'Class updated', data: classesDb[idx] };
+  const res = await request({
+    url: `/admin/classes/${id}`,
+    method: 'PATCH',
+    data: payload,
+  });
+  return res;
 };
 
 export const deleteClass = async (id: string): Promise<DeleteClassResponse> => {
-  await wait();
-  const exists = classesDb.some((c) => c.id === id);
-  if (!exists) {
-    throw { message: 'Class not found', status: 404 };
-  }
-  classesDb = classesDb.filter((c) => c.id !== id);
-  return { success: true, message: 'Class deleted', data: null };
+  const res = await request({
+    url: `/admin/classes/${id}`,
+    method: 'DELETE',
+  });
+  return res;
 };
 
 export const createSection = async (

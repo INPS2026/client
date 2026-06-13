@@ -1,8 +1,13 @@
+import { Level } from '@/lib/constants';
+
+export const STATUSES = ['ACTIVE', 'INACTIVE'] as const;
+export type Status = (typeof STATUSES)[number];
+
 export interface Class {
   id: string;
   name: string;
-  level: string;
-  status: string;
+  level: Level;
+  status: Status;
   sections: Section[];
 }
 
@@ -14,14 +19,14 @@ export interface Section {
   classTeacher: null | string;
   assistantTeacher: null | string;
   roomNumber: null | number;
-  status: string;
+  status: Status;
   currentEnrollment: number;
 }
 
 export type CreateClassPayload = {
   name: string;
-  level: string;
-  status: string;
+  level: Level;
+  status: Status;
 };
 
 export type UpdateClassPayload = Partial<CreateClassPayload>;
@@ -32,10 +37,11 @@ export type CreateSectionPayload = {
   classTeacher: string | null;
   assistantTeacher: string | null;
   roomNumber: number | null;
-  status: string;
-  currentEnrollment: number;
+  status: Status;
 };
-export type UpdateSectionPayload = Partial<Omit<CreateSectionPayload, 'classId'>>;
+export type UpdateSectionPayload = Partial<
+  Omit<CreateSectionPayload, 'classId'>
+>;
 
 export type ApiResponse<T> = {
   success: boolean;

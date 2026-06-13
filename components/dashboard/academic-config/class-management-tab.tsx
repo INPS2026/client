@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { z } from 'zod';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -67,6 +67,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { LEVELS } from '@/lib/constants';
 
 const CLASS_LEVELS = ['DAYCARE', 'NURSERY', 'PRIMARY'] as const;
 const CLASS_STATUSES = ['ACTIVE', 'INACTIVE'] as const;
@@ -74,7 +75,7 @@ const SECTION_STATUSES = ['ACTIVE', 'INACTIVE'] as const;
 
 const classSchema = z.object({
   name: z.string().min(1, 'Class name is required'),
-  level: z.enum(CLASS_LEVELS),
+  level: z.enum(LEVELS),
   status: z.enum(CLASS_STATUSES),
 });
 
@@ -87,7 +88,6 @@ const sectionSchema = z.object({
   assistantTeacher: z.string().optional(),
   roomNumber: z.coerce.number().int().positive().optional(),
   status: z.enum(SECTION_STATUSES),
-  currentEnrollment: z.coerce.number().int().min(0),
 });
 
 type SectionFormValues = z.infer<typeof sectionSchema>;
@@ -105,14 +105,24 @@ function ClassFormDialog({
   isPending?: boolean;
   onSubmit: (values: ClassFormValues) => Promise<void>;
 }) {
+  const defaultValues = useMemo(
+    () => ({
+      name: editing?.name ?? '',
+      level: (editing?.level as (typeof LEVELS)[number]) ?? 'DAYCARE',
+      status: (editing?.status as (typeof CLASS_STATUSES)[number]) ?? 'ACTIVE',
+    }),
+    [editing],
+  );
+
   const form = useForm<ClassFormValues>({
     resolver: zodResolver(classSchema),
-    defaultValues: {
-      name: editing?.name ?? '',
-      level: (editing?.level as (typeof CLASS_LEVELS)[number]) ?? 'NURSERY',
-      status: (editing?.status as (typeof CLASS_STATUSES)[number]) ?? 'ACTIVE',
-    },
+    defaultValues,
   });
+
+  useEffect(() => {
+    if (!open) return;
+    form.reset(defaultValues);
+  }, [open, form, defaultValues]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -151,11 +161,11 @@ function ClassFormDialog({
                   <Field data-invalid={fieldState.invalid}>
                     <FieldLabel>Level</FieldLabel>
                     <Select value={field.value} onValueChange={field.onChange}>
-                      <SelectTrigger>
+                      <SelectTrigger disabled={!!editing}>
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        {CLASS_LEVELS.map((level) => (
+                        {LEVELS.map((level) => (
                           <SelectItem key={level} value={level}>
                             {level.replaceAll('_', ' ')}
                           </SelectItem>
@@ -226,9 +236,8 @@ function SectionFormDialog({
   isPending?: boolean;
   onSubmit: (values: SectionFormValues) => Promise<void>;
 }) {
-  const form = useForm<SectionFormValues>({
-    resolver: zodResolver(sectionSchema),
-    defaultValues: {
+  const defaultValues = useMemo(
+    () => ({
       name: editing?.name ?? '',
       color: editing?.color ?? '',
       classTeacher: editing?.classTeacher ?? '',
@@ -236,9 +245,19 @@ function SectionFormDialog({
       roomNumber: editing?.roomNumber ?? undefined,
       status:
         (editing?.status as (typeof SECTION_STATUSES)[number]) ?? 'ACTIVE',
-      currentEnrollment: editing?.currentEnrollment ?? 0,
-    },
+    }),
+    [editing],
+  );
+
+  const form = useForm<SectionFormValues>({
+    resolver: zodResolver(sectionSchema),
+    defaultValues,
   });
+
+  useEffect(() => {
+    if (!open) return;
+    form.reset(defaultValues);
+  }, [open, form, defaultValues]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -339,29 +358,15 @@ function SectionFormDialog({
               />
               <Controller
                 control={form.control}
-                name="currentEnrollment"
-                render={({ field, fieldState }) => (
-                  <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel>Current Enrollment</FieldLabel>
-                    <Input {...field} type="number" min={0} />
-                    {fieldState.error && (
-                      <FieldError errors={[fieldState.error]} />
-                    )}
+                name="color"
+                render={({ field }) => (
+                  <Field>
+                    <FieldLabel>Color</FieldLabel>
+                    <Input {...field} placeholder="e.g. violet (optional)" />
                   </Field>
                 )}
               />
             </div>
-
-            <Controller
-              control={form.control}
-              name="color"
-              render={({ field }) => (
-                <Field>
-                  <FieldLabel>Color</FieldLabel>
-                  <Input {...field} placeholder="e.g. violet (optional)" />
-                </Field>
-              )}
-            />
           </FieldGroup>
 
           <DialogFooter>
@@ -799,7 +804,6 @@ export function ClassManagementTab() {
             classTeacher: values.classTeacher?.trim() || null,
             assistantTeacher: values.assistantTeacher?.trim() || null,
             roomNumber: values.roomNumber ?? null,
-            currentEnrollment: values.currentEnrollment ?? 0,
           };
 
           if (editingSection) {

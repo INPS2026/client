@@ -491,10 +491,7 @@ export function SubjectManagementTab() {
                         size="sm"
                         variant="ghost"
                         onClick={async () => {
-                          const response = await toggleStatus.mutateAsync({
-                            id: item.id,
-                            payload: { isActive: !item.isActive },
-                          });
+                          const response = await toggleStatus.mutateAsync(item.id);
                           toast.success(response.message ?? 'Status updated');
                         }}
                       >

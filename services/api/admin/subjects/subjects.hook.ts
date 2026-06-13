@@ -10,7 +10,6 @@ import {
 import {
   CreateSubjectPayload,
   GetSubjectsRequestParams,
-  ToggleSubjectStatusPayload,
   UpdateSubjectPayload,
 } from './types';
 
@@ -68,16 +67,10 @@ export const useDeleteSubject = () => {
 export const useToggleSubjectStatus = () => {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({
-      id,
-      payload,
-    }: {
-      id: string;
-      payload: ToggleSubjectStatusPayload;
-    }) => toggleSubjectStatus(id, payload),
+    mutationFn: (id: string) => toggleSubjectStatus(id),
     onSuccess: (_, vars) => {
       qc.invalidateQueries({ queryKey: keys.all });
-      qc.invalidateQueries({ queryKey: keys.detail(vars.id) });
+      qc.invalidateQueries({ queryKey: keys.detail(vars) });
     },
   });
 };
