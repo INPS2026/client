@@ -27,5 +27,5 @@ export const LEVELS = [
   'PRIMARY_4',
   'PRIMARY_5',
   'PRIMARY_6',
-];
+] as const;
 export type Level = (typeof LEVELS)[number];

@@ -147,6 +147,11 @@ const ALL_NAV = [
         label: 'Class Management',
         href: '/dashboard/academic-config/classes',
       },
+      {
+        key: 'subject-management',
+        label: 'Subject Management',
+        href: '/dashboard/academic-config/subjects',
+      },
     ],
   },
 ];
