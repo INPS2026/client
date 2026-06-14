@@ -1,6 +1,13 @@
-import type { Staff as AuthStaff } from '../auth/types';
+import { Role } from '@/lib/constants';
 
-export interface Staff extends Omit<AuthStaff, 'id'> {
+export interface Staff {
+  id: string;
+  staffId: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  role: Role;
+  status: 'ACTIVE' | 'INACTIVE';
   secondaryRole?: 'CLASS_TEACHER' | 'SUBJECT_TEACHER';
   phone: string;
   gender: 'MALE' | 'FEMALE';
@@ -12,7 +19,7 @@ export interface Staff extends Omit<AuthStaff, 'id'> {
 
 export interface GetAllStaffsResponse {
   success: boolean;
-  data: Staff[];
+  data: Omit<Staff, 'id'>[];
   meta: {
     total: number;
     page: number;
@@ -26,3 +33,5 @@ export interface CreateStaffResponse {
   message: string;
   data: Staff;
 }
+
+export type GetAllStaffsRequestParams = Pick<Staff, 'role'>;

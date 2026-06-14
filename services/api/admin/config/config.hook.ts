@@ -30,13 +30,13 @@ import {
   CreateTermPayload,
   ChangeTermStatusPayload,
   PromotionPoliciesParams,
-  TermEnum,
   UpdateCalendarPayload,
   UpdateHolidayPayload,
   UpdatePromotionPolicyPayload,
   UpdateSessionPayload,
   UpdateTermPayload,
 } from './type';
+import { TermEnum } from '@/lib/constants';
 
 const keys = {
   sessions: ['academic_config', 'sessions'] as const,
@@ -111,13 +111,8 @@ export const useUpdateTerm = () => {
 export const useChangeTermStatus = () => {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({
-      id,
-      data,
-    }: {
-      id: string;
-      data: ChangeTermStatusPayload;
-    }) => changeTermStatus(id, data),
+    mutationFn: ({ id, data }: { id: string; data: ChangeTermStatusPayload }) =>
+      changeTermStatus(id, data),
     onSuccess: () => invalidateAcademicConfig(qc),
   });
 };

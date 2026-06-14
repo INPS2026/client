@@ -1,18 +1,20 @@
 import { Role } from '@/lib/mock-data';
+import { Staff } from '../staffs/types';
+
+type AuthStaff = Omit<
+  Staff,
+  | 'secondaryRole'
+  | 'phone'
+  | 'dateOfBirth'
+  | 'address'
+  | 'gender'
+  | 'createdAt'
+  | 'updatedAt'
+>;
 
 export interface AuthLoginFields {
   email: string;
   password: string;
-}
-
-export interface Staff {
-  id: string;
-  staffId: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-  role: Role;
-  status: 'ACTIVE' | 'INACTIVE';
 }
 
 export interface AuthLoginResponse {
@@ -20,12 +22,12 @@ export interface AuthLoginResponse {
   token: string;
   refreshToken: string;
   role: Role;
-  user: Staff;
+  user: AuthStaff;
 }
 
 export interface AuthCurrentStaffResponse {
   success: boolean;
-  data: Staff;
+  data: AuthStaff;
 }
 
 export interface RefreshStaffTokenResponse {

@@ -51,7 +51,9 @@ export type ApiResponse<T> = {
 
 export type GetClassesResponse = ApiResponse<Class[]>;
 export type GetClassResponse = ApiResponse<Class>;
-export type GetSectionResponse = ApiResponse<Section>;
+export type GetSectionResponse = ApiResponse<
+  Omit<Section, 'currentEnrollment'>
+>;
 
 export type DeleteClassResponse = ApiResponse<null>;
 export type DeleteSectionResponse = ApiResponse<null>;

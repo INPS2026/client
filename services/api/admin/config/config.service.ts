@@ -1,7 +1,6 @@
 import { academicConfigStore } from '@/lib/academic-config-store';
 import {
   AcademicCalendar,
-  ApiResponse,
   CreateCalendarPayload,
   CreateHolidayPayload,
   CreatePromotionPolicyPayload,
@@ -23,6 +22,7 @@ import {
   UpdateTermPayload,
 } from './type';
 import { request } from '@/lib/axios';
+import { ApiResponse } from '../../types';
 
 const delay = (ms = 400) => new Promise((r) => setTimeout(r, ms));
 

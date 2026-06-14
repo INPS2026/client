@@ -113,6 +113,7 @@ export const createSection = async (
   const created: Section = {
     id: makeSectionId(),
     ...payload,
+    currentEnrollment: 0,
   };
   classesDb[idx].sections = [...classesDb[idx].sections, created];
   return { success: true, message: 'Section created', data: created };

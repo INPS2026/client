@@ -1,9 +1,19 @@
 import { request } from '@/lib/axios';
-import { CreateStaffResponse, GetAllStaffsResponse } from './types';
+import {
+  CreateStaffResponse,
+  GetAllStaffsRequestParams,
+  GetAllStaffsResponse,
+} from './types';
 import { CreateStaffFormData } from '@/components/dashboard/create-staff-form';
 
-export const getAllStaffs = async (): Promise<GetAllStaffsResponse> => {
-  const response = await request({ url: '/admin/staff', method: 'GET' });
+export const getAllStaffs = async (
+  params?: GetAllStaffsRequestParams,
+): Promise<GetAllStaffsResponse> => {
+  const response = await request({
+    url: '/admin/staff',
+    method: 'GET',
+    ...(params ? { params } : {}),
+  });
   return response;
 };
 

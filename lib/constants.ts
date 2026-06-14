@@ -15,6 +15,9 @@ export type TeacherRole = (typeof TEACHER_ROLES)[number];
 export const GENDERS = ['MALE', 'FEMALE'] as const;
 export type Gender = (typeof GENDERS)[number];
 
+export const TERM_ENUMS = ['FIRST_TERM', 'SECOND_TERM', 'THIRD_TERM'] as const;
+export type TermEnum = (typeof TERM_ENUMS)[number];
+
 export const LEVELS = [
   'DAYCARE',
   'PRENURSERY',

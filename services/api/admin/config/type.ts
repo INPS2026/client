@@ -1,5 +1,5 @@
-export const TERM_ENUMS = ['FIRST_TERM', 'SECOND_TERM', 'THIRD_TERM'] as const;
-export type TermEnum = (typeof TERM_ENUMS)[number];
+import { TermEnum } from '@/lib/constants';
+import { ApiResponse } from '../../types';
 
 export const TERM_STATUSES = ['CURRENT', 'UPCOMING', 'COMPLETED'] as const;
 export type TermStatus = (typeof TERM_STATUSES)[number];
@@ -71,7 +71,7 @@ export type CreateSessionPayload = Pick<Session, 'session'>;
 export type UpdateSessionPayload = Partial<CreateSessionPayload>;
 
 export type CreateTermPayload = {
-  term: TermEnum;
+  term: Term;
   startDate: string;
   endDate: string;
   sessionId: string;
@@ -122,12 +122,6 @@ export type PromotionPoliciesParams = {
 };
 
 // --- API responses ---
-
-export type ApiResponse<T> = {
-  success: boolean;
-  message?: string;
-  data: T;
-};
 
 export type GetSessionsResponse = ApiResponse<SessionWithTerms[]>;
 export type GetSessionResponse = ApiResponse<SessionWithTerms>;
