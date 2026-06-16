@@ -15,7 +15,7 @@ import {
   UpdatePromotionPolicyPayload,
   UpdateSessionPayload,
   UpdateTermPayload,
-} from '@/services/api/admin/config/type';
+} from '@/types/school-config';
 
 const uid = () => crypto.randomUUID();
 const now = () => new Date().toISOString();

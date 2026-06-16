@@ -1,7 +1,7 @@
 import { Role } from '@/lib/mock-data';
-import { Staff } from '../staffs/types';
+import { Staff } from './staff';
 
-type AuthStaff = Omit<
+export type AuthStaff = Omit<
   Staff,
   | 'secondaryRole'
   | 'phone'

@@ -10,7 +10,7 @@ import {
   useUpdateCalendar,
   useUpdateHoliday,
 } from '@/services/api/admin/config/config.hook';
-import { Holiday } from '@/services/api/admin/config/type';
+import { Holiday } from '@/types/school-config';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {

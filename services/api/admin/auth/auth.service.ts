@@ -4,7 +4,7 @@ import {
   AuthLoginFields,
   AuthLoginResponse,
   RefreshStaffTokenResponse,
-} from './types';
+} from '../../../../types/auth';
 
 export const staffLogin = async (
   data: AuthLoginFields,

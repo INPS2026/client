@@ -1,4 +1,4 @@
-import { ApiResponse } from '../../types';
+import { ApiResponse } from './api';
 
 export const NEWSLETTER_TYPES = ['NEWSLETTER', 'ANNOUNCEMENT'] as const;
 export type NewsLetterType = (typeof NEWSLETTER_TYPES)[number];
@@ -16,9 +16,9 @@ export interface Newsletter {
   type: NewsLetterType;
   target: NewsletterTarget;
   status: NewsletterStatus;
-  publishedAt: Date;
-  sentAt: Date;
-  createdAt: Date;
+  publishedAt: string;
+  sentAt: string;
+  createdAt: string;
 }
 
 export type GetNewsLettersRequestParams = Omit<

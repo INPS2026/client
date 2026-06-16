@@ -20,9 +20,9 @@ import {
   UpdatePromotionPolicyPayload,
   UpdateSessionPayload,
   UpdateTermPayload,
-} from './type';
+} from '../../../../types/school-config';
 import { request } from '@/lib/axios';
-import { ApiResponse } from '../../types';
+import { ApiResponse } from '../../../../types/api';
 
 const delay = (ms = 400) => new Promise((r) => setTimeout(r, ms));
 

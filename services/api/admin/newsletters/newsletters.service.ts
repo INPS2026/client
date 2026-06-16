@@ -5,8 +5,8 @@ import {
   GetNewsLettersResponse,
   Newsletter,
   UpdateNewsletterPayload,
-} from './types';
-import { ApiResponse } from '../../types';
+} from '../../../../types/newsletter';
+import { ApiResponse } from '../../../../types/api';
 
 export const getNewsLetters = async (
   params?: GetNewsLettersRequestParams,

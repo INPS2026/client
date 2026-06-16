@@ -16,7 +16,7 @@ import {
 import { Textarea } from '../ui/textarea';
 import { toast } from 'sonner';
 import { UseMutateAsyncFunction } from '@tanstack/react-query';
-import { CreateStaffResponse, Staff } from '@/services/api/admin/staffs/types';
+import { CreateStaffResponse, Staff } from '@/types/staff';
 import dayjs from 'dayjs';
 import { UpdateStaffArgs } from '@/services/api/admin/staffs/staff.service';
 

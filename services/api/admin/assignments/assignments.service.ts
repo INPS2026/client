@@ -1,9 +1,9 @@
-import { ApiResponse } from '../../types';
+import { ApiResponse } from '../../../../types/api';
 import {
   Assignment,
   CreateAssignmentPayload,
   CreateAssignmentResponse,
-} from './types';
+} from '../../../../types/assignment';
 import { request } from '@/lib/axios';
 
 export const createAssignment = async (

@@ -35,7 +35,7 @@ import {
   UpdatePromotionPolicyPayload,
   UpdateSessionPayload,
   UpdateTermPayload,
-} from './type';
+} from '../../../../types/school-config';
 import { TermEnum } from '@/lib/constants';
 
 const keys = {

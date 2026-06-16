@@ -6,7 +6,7 @@ import {
   GetSubjectsResponse,
   ToggleSubjectStatusResponse,
   UpdateSubjectPayload,
-} from './types';
+} from '../../../../types/subject';
 import { request } from '@/lib/axios';
 
 export const getSubjects = async (

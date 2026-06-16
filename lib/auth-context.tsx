@@ -15,7 +15,7 @@ import {
   RefetchOptions,
   useQueryClient,
 } from '@tanstack/react-query';
-import { Staff } from '@/services/api/admin/auth/types';
+import { AuthStaff } from '@/types/auth';
 
 export const roleLabels: Record<Role, string> = {
   CLASS_TEACHER: 'Class Teacher',
@@ -82,7 +82,7 @@ export const roleNav: Record<Role, string[]> = {
 };
 
 interface StaffAuthContextValue {
-  user: (Staff & { name: string }) | null;
+  user: (AuthStaff & { name: string }) | null;
   isAuthenticated: boolean;
   isLoading: boolean;
   isError: boolean;

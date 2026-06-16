@@ -15,7 +15,7 @@ import {
   NewsletterStatus,
   NewsletterTarget,
   NewsLetterType,
-} from '@/services/api/admin/newsletters/types';
+} from '@/types/newsletter';
 import { PlusCircle, MessageSquare, Send, Megaphone } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';

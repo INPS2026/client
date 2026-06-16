@@ -1,11 +1,11 @@
 import { request } from '@/lib/axios';
 import {
   CreateStudentResponse,
-  GetAllStudentsResponse,
+  GetStudentsResponse,
   GetStudentResultsResponse,
-} from './types';
+} from '@/types/student';
 
-export const getAllStudents = async (): Promise<GetAllStudentsResponse> => {
+export const getAllStudents = async (): Promise<GetStudentsResponse> => {
   const response = await request({
     url: '/admin/students',
     method: 'GET',

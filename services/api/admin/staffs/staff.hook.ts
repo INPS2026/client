@@ -7,7 +7,7 @@ import {
   resetStaffPassword,
   updateStaff,
 } from './staff.service';
-import { GetAllStaffsRequestParams } from './types';
+import { GetAllStaffsRequestParams } from '../../../../types/staff';
 
 export const useAllStaffsQuery = (params?: GetAllStaffsRequestParams) => {
   return useQuery({

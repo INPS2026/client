@@ -11,7 +11,7 @@ import {
   CreateSubjectPayload,
   GetSubjectsRequestParams,
   UpdateSubjectPayload,
-} from './types';
+} from '../../../../types/subject';
 
 const keys = {
   all: ['admin_subjects'] as const,
@@ -45,8 +45,13 @@ export const useCreateSubject = () => {
 export const useUpdateSubject = () => {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, payload }: { id: string; payload: UpdateSubjectPayload }) =>
-      updateSubject(id, payload),
+    mutationFn: ({
+      id,
+      payload,
+    }: {
+      id: string;
+      payload: UpdateSubjectPayload;
+    }) => updateSubject(id, payload),
     onSuccess: (_, vars) => {
       qc.invalidateQueries({ queryKey: keys.all });
       qc.invalidateQueries({ queryKey: keys.detail(vars.id) });

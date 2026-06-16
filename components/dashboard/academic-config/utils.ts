@@ -2,7 +2,7 @@ import {
   HolidayType,
   TermEnum,
   TermStatus,
-} from '@/services/api/admin/config/type';
+} from '@/types/school-config';
 
 export const TERM_LABELS: Record<TermEnum, string> = {
   FIRST_TERM: 'First Term',

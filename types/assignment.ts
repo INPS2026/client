@@ -1,5 +1,5 @@
 import { TermEnum } from '@/lib/constants';
-import { ApiResponse } from '../../types';
+import { ApiResponse } from './api';
 
 export interface Assignment {
   id: string;

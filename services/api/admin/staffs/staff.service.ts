@@ -3,7 +3,7 @@ import {
   CreateStaffResponse,
   GetAllStaffsRequestParams,
   GetAllStaffsResponse,
-} from './types';
+} from '../../../../types/staff';
 import { CreateStaffFormData } from '@/components/dashboard/create-staff-form';
 
 export const getAllStaffs = async (

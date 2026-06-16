@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Topbar } from '@/components/dashboard/topbar';
 import { DefaultFallback } from '@/components/DefaultFallback';
 import { useStudentResults } from '@/services/api/admin/students/students.hook';
-import { Result } from '@/services/api/admin/students/types';
+import { Result } from '@/types/student';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Search, BookOpen, CheckCircle2, ClipboardList } from 'lucide-react';
@@ -152,14 +152,10 @@ export default function StudentResultsPage() {
                   return (
                     <tr
                       key={key}
-                      onClick={() =>
-                        setSelected(selected === key ? null : key)
-                      }
+                      onClick={() => setSelected(selected === key ? null : key)}
                       className={cn(
                         'border-b border-border last:border-0 cursor-pointer transition-colors',
-                        selected === key
-                          ? 'bg-accent'
-                          : 'hover:bg-muted/40',
+                        selected === key ? 'bg-accent' : 'hover:bg-muted/40',
                       )}
                     >
                       <td className="py-3 px-4">
@@ -416,4 +412,4 @@ export default function StudentResultsPage() {
       </div>
     </div>
   );
-};
+}

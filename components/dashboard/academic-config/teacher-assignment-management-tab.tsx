@@ -21,7 +21,7 @@ import { z } from 'zod';
 import { ROLES, TERM_ENUMS, type Role } from '@/lib/constants';
 import { roleColors, roleLabels } from '@/lib/auth-context';
 import { getAllStaffs } from '@/services/api/admin/staffs/staff.service';
-import { GetAllStaffsResponse } from '@/services/api/admin/staffs/types';
+import { GetAllStaffsResponse } from '@/types/staff';
 import {
   useAssignmentsByTeacherId,
   useCreateAssignment,

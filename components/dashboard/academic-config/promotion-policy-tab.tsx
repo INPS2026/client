@@ -9,11 +9,7 @@ import {
   useSessions,
   useUpdatePromotionPolicy,
 } from '@/services/api/admin/config/config.hook';
-import {
-  PromotionPolicy,
-  TERM_ENUMS,
-  TermEnum,
-} from '@/services/api/admin/config/type';
+import { PromotionPolicy, TERM_ENUMS, TermEnum } from '@/types/school-config';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -170,10 +166,7 @@ export function PromotionPolicyTab() {
     isError: termPolicyError,
     error: termPolicyErr,
     refetch: refetchTermPolicy,
-  } = usePromotionPolicy(
-    selectedSession?.session ?? '',
-    selectedTerm?.term,
-  );
+  } = usePromotionPolicy(selectedSession?.session ?? '', selectedTerm?.term);
 
   const createPolicy = useCreatePromotionPolicy();
   const updatePolicy = useUpdatePromotionPolicy();

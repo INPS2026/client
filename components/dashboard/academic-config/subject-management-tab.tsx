@@ -12,11 +12,7 @@ import {
   useToggleSubjectStatus,
   useUpdateSubject,
 } from '@/services/api/admin/subjects/subjects.hook';
-import {
-  SUBJECT_STATUSES,
-  Subject,
-  SubjectStatus,
-} from '@/services/api/admin/subjects/types';
+import { SUBJECT_STATUSES, Subject, SubjectStatus } from '@/types/subject';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -491,7 +487,9 @@ export function SubjectManagementTab() {
                         size="sm"
                         variant="ghost"
                         onClick={async () => {
-                          const response = await toggleStatus.mutateAsync(item.id);
+                          const response = await toggleStatus.mutateAsync(
+                            item.id,
+                          );
                           toast.success(response.message ?? 'Status updated');
                         }}
                       >

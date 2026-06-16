@@ -21,7 +21,7 @@ import {
   useRegisterStudent,
   useUpdateStudent,
 } from '@/services/api/admin/students/students.hook';
-import { Student } from '@/services/api/admin/students/types';
+import { Student } from '@/types/student';
 import { toast } from 'sonner';
 import dayjs from 'dayjs';
 

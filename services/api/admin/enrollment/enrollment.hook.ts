@@ -12,7 +12,7 @@ import {
 import {
   AssignStudentToSectionPayload,
   TransferEnrollmentPayload,
-} from '../assignments/types';
+} from '../../../../types/assignment';
 
 const keys = {
   all: ['admin_enrollment'] as const,

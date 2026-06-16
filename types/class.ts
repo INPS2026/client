@@ -1,28 +1,31 @@
-import { Level } from '@/lib/constants';
-import { ApiResponse } from '../../types';
+import { Level, Status } from '@/lib/constants';
+import { ApiResponse } from '@/types/api';
 
-export const STATUSES = ['ACTIVE', 'INACTIVE'] as const;
-export type Status = (typeof STATUSES)[number];
-
-export interface Class {
+export type Class = {
   id: string;
   name: string;
   level: Level;
+  classTeacherId: string;
+  assistantTeacherId: string;
   status: Status;
   sections: Section[];
-}
+  createdAt: string;
+  updatedAt: string;
+};
 
-export interface Section {
+export type Section = {
   id: string;
   name: string;
   classId: string;
-  color: null | string;
-  classTeacher: null | string;
-  assistantTeacher: null | string;
-  roomNumber: null | number;
-  status: Status;
+  color: string;
   currentEnrollment: number;
-}
+  roomNumber: number;
+  status: Status;
+  classTeacher: string;
+  assistantTeacher: string;
+  createdAt: string;
+  updatedAt: string;
+};
 
 export type CreateClassPayload = {
   name: string;

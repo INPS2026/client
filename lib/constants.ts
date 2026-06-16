@@ -32,3 +32,6 @@ export const LEVELS = [
   'PRIMARY_6',
 ] as const;
 export type Level = (typeof LEVELS)[number];
+
+export const STATUSES = ['ACTIVE', 'INACTIVE'] as const;
+export type Status = (typeof STATUSES)[number];

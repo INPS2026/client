@@ -12,7 +12,7 @@ import {
   useUpdateSession,
   useUpdateTerm,
 } from '@/services/api/admin/config/config.hook';
-import { SessionWithTerms, Term } from '@/services/api/admin/config/type';
+import { SessionWithTerms, Term } from '@/types/school-config';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {

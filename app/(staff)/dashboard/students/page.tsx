@@ -9,7 +9,7 @@ import { Search, UserPlus, Users, GraduationCap } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useStudents } from '@/services/api/admin/students/students.hook';
 import { DefaultFallback } from '@/components/DefaultFallback';
-import { Student } from '@/services/api/admin/students/types';
+import { Student } from '@/types/student';
 import dayjs from 'dayjs';
 import {
   Dialog,

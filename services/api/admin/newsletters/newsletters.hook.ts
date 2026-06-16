@@ -11,7 +11,7 @@ import {
   CreateNewsLetterPayload,
   GetNewsLettersRequestParams,
   UpdateNewsletterPayload,
-} from './types';
+} from '../../../../types/newsletter';
 
 const keys = {
   all: ['newsletters'] as const,

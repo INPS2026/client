@@ -1,4 +1,5 @@
 import { Role } from '@/lib/constants';
+import { ApiResponse } from '@/types/api';
 
 export interface Staff {
   id: string;
@@ -17,21 +18,6 @@ export interface Staff {
   updatedAt: string;
 }
 
-export interface GetAllStaffsResponse {
-  success: boolean;
-  data: Omit<Staff, 'id'>[];
-  meta: {
-    total: number;
-    page: number;
-    limit: number;
-    totalPages: number;
-  };
-}
-
-export interface CreateStaffResponse {
-  success: boolean;
-  message: string;
-  data: Staff;
-}
-
+export type GetAllStaffsResponse = ApiResponse<Omit<Staff, 'id'>[]>;
+export type CreateStaffResponse = ApiResponse<Staff>;
 export type GetAllStaffsRequestParams = Pick<Staff, 'role'>;

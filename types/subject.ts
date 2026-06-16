@@ -1,5 +1,5 @@
-import type { Level as SchoolLevel } from '@/lib/constants';
-import type { ApiResponse } from '@/services/api/types';
+import type { Level as SchoolLevel, TermEnum } from '@/lib/constants';
+import type { ApiResponse } from '@/types/api';
 
 export const SUBJECT_STATUSES = ['ACTIVE', 'INACTIVE'] as const;
 export type SubjectStatus = (typeof SUBJECT_STATUSES)[number];
@@ -20,6 +20,18 @@ export interface GetSubjectsRequestParams {
   status?: SubjectStatus;
   page?: number;
   limit?: number;
+}
+
+export interface GetSubjectsAssignedToTeacherParams {
+  academicYear: string;
+  term: TermEnum;
+}
+
+export interface GetStudentsWithResultsForSubjectParams {
+  sectionId: string;
+  subjectId: string;
+  termId: string;
+  sessionId: string;
 }
 
 export interface CreateSubjectPayload {

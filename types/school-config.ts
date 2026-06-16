@@ -1,5 +1,5 @@
 import { TermEnum } from '@/lib/constants';
-import { ApiResponse } from '../../types';
+import { ApiResponse } from './api';
 
 export const TERM_STATUSES = ['CURRENT', 'UPCOMING', 'COMPLETED'] as const;
 export type TermStatus = (typeof TERM_STATUSES)[number];

@@ -17,7 +17,7 @@ import {
   useResetStaffPasswordMutation,
   useUpdateStaffMutation,
 } from '@/services/api/admin/staffs/staff.hook';
-import { Staff } from '@/services/api/admin/staffs/types';
+import { Staff } from '@/types/staff';
 import {
   Dialog,
   DialogContent,

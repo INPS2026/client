@@ -1,11 +1,14 @@
 import { request } from '@/lib/axios';
-import { CreateEnrollmentPayload, CreateEnrollmentResponse } from './types';
+import {
+  CreateEnrollmentPayload,
+  CreateEnrollmentResponse,
+} from '@/types/enrollment';
 import {
   AssignStudentToSectionPayload,
   RunPromotionResponse,
   TransferEnrollmentPayload,
   VerifyPromotionResponse,
-} from '../assignments/types';
+} from '../../../../types/assignment';
 
 export const createEnrollment = async (
   payload: CreateEnrollmentPayload,

@@ -30,7 +30,7 @@ import {
   HOLIDAY_TYPES,
   TERM_STATUSES,
   Term,
-} from '@/services/api/admin/config/type';
+} from '@/types/school-config';
 import { TERM_ENUMS } from '@/lib/constants';
 import { HOLIDAY_TYPE_LABELS, TERM_LABELS, TERM_STATUS_LABELS } from './utils';
 import { useEffect } from 'react';
