@@ -58,6 +58,11 @@ const ALL_NAV = [
         label: 'Results',
         href: '/dashboard/students/results',
       },
+      {
+        key: 'enrollments',
+        label: 'Enrollments',
+        href: '/dashboard/students/enrollments',
+      },
     ],
   },
   {

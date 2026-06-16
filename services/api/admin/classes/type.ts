@@ -1,4 +1,5 @@
 import { Level } from '@/lib/constants';
+import { ApiResponse } from '../../types';
 
 export const STATUSES = ['ACTIVE', 'INACTIVE'] as const;
 export type Status = (typeof STATUSES)[number];
@@ -42,12 +43,6 @@ export type CreateSectionPayload = {
 export type UpdateSectionPayload = Partial<
   Omit<CreateSectionPayload, 'classId'>
 >;
-
-export type ApiResponse<T> = {
-  success: boolean;
-  message?: string;
-  data: T;
-};
 
 export type GetClassesResponse = ApiResponse<Class[]>;
 export type GetClassResponse = ApiResponse<Class>;

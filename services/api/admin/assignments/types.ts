@@ -16,4 +16,24 @@ export type CreateAssignmentPayload = Omit<
   Assignment,
   'id' | 'createdAt' | 'updatedAt'
 >;
+export type TransferEnrollmentPayload = {
+  newSectionId: string;
+};
+export type AssignStudentToSectionPayload = {
+  sectionId: string;
+};
+
 export type CreateAssignmentResponse = ApiResponse<Assignment>;
+export type VerifyPromotionResponse = ApiResponse<{
+  canPromote: boolean;
+  total: number;
+  verified: number;
+  withIssues: number;
+}>;
+export type RunPromotionResponse = ApiResponse<{
+  promotionRunId: string;
+  session: string;
+  processed: number;
+  promoted: number;
+  repeating: number;
+}>;
