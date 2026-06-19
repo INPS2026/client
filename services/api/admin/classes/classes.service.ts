@@ -11,7 +11,7 @@ import {
   Section,
   UpdateClassPayload,
   UpdateSectionPayload,
-} from './type';
+} from '@/types/class';
 
 let classesDb: Class[] = [
   {

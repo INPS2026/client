@@ -3,6 +3,7 @@ import { Class, Section } from './class';
 import { TermEnum } from '@/lib/constants';
 
 export type Enrollment = {
+  id: string;
   classId: string;
   sectionId: string;
   academicYear: string;
@@ -17,7 +18,13 @@ export type Enrollment = {
   section: Section;
 };
 
-export interface CreateEnrollmentPayload extends Omit<Enrollment, 'id'> {}
-export interface UpdateEnrollmentPayload extends Omit<Enrollment, 'id'> {}
+export type CreateEnrollmentPayload = Pick<
+  Enrollment,
+  'sectionId' | 'term' | 'classId' | 'academicYear'
+>;
+export type UpdateEnrollmentPayload = Pick<
+  Enrollment,
+  'sectionId' | 'term' | 'classId' | 'academicYear'
+>;
 
 export type CreateEnrollmentResponse = ApiResponse<Enrollment>;

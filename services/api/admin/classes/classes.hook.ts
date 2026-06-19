@@ -14,7 +14,7 @@ import {
   CreateSectionPayload,
   UpdateClassPayload,
   UpdateSectionPayload,
-} from './type';
+} from '@/types/class';
 
 const keys = {
   all: ['admin_classes'] as const,
@@ -47,8 +47,13 @@ export const useCreateClass = () => {
 export const useUpdateClass = () => {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, payload }: { id: string; payload: UpdateClassPayload }) =>
-      updateClass(id, payload),
+    mutationFn: ({
+      id,
+      payload,
+    }: {
+      id: string;
+      payload: UpdateClassPayload;
+    }) => updateClass(id, payload),
     onSuccess: (_, vars) => {
       qc.invalidateQueries({ queryKey: keys.all });
       qc.invalidateQueries({ queryKey: keys.single(vars.id) });
@@ -79,8 +84,13 @@ export const useCreateSection = () => {
 export const useUpdateSection = () => {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, payload }: { id: string; payload: UpdateSectionPayload }) =>
-      updateSection(id, payload),
+    mutationFn: ({
+      id,
+      payload,
+    }: {
+      id: string;
+      payload: UpdateSectionPayload;
+    }) => updateSection(id, payload),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: keys.all });
     },
