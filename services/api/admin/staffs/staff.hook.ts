@@ -1,4 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  useMutation,
+  useQueries,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import {
   createStaff,
   deactivateStaff,
@@ -7,23 +12,30 @@ import {
   resetStaffPassword,
   updateStaff,
 } from './staff.service';
-import { GetAllStaffsRequestParams } from '../../../../types/staff';
+import { GetAllStaffsRequestParams, Staff, TeacherStaff } from '@/types/staff';
+import { Role, ROLES } from '@/lib/constants';
+import { useMemo } from 'react';
 
-export const useAllStaffsQuery = (params?: GetAllStaffsRequestParams) => {
+const keys = {
+  all: ['admin_staffs'] as const,
+  list: (params?: GetAllStaffsRequestParams) => [...keys.all, params] as const,
+  role: (role: Role, params?: Omit<GetAllStaffsRequestParams, 'role'>) =>
+    [...keys.all, 'role', role, params] as const,
+};
+
+export const useGetAllStaffs = (params?: GetAllStaffsRequestParams) => {
   return useQuery({
-    queryKey: ['all_staffs', params],
+    queryKey: keys.list(params),
     queryFn: () => getAllStaffs(params),
   });
 };
 
 export const useCreateStaffMutation = () => {
   const queryClient = useQueryClient();
-
   return useMutation({
-    mutationKey: ['create_staff'],
     mutationFn: createStaff,
     onSuccess() {
-      queryClient.invalidateQueries({ queryKey: ['all_staffs'] });
+      queryClient.invalidateQueries({ queryKey: keys.all });
     },
   });
 };
@@ -32,30 +44,30 @@ export const useUpdateStaffMutation = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationKey: ['update_staff'],
     mutationFn: updateStaff,
     onSuccess() {
-      queryClient.invalidateQueries({ queryKey: ['all_staffs'] });
+      queryClient.invalidateQueries({ queryKey: keys.all });
     },
   });
 };
 
 export const useResetStaffPasswordMutation = () => {
+  const queryClient = useQueryClient();
   return useMutation({
-    mutationKey: ['reset_staff_password'],
     mutationFn: resetStaffPassword,
+    onSuccess() {
+      queryClient.invalidateQueries({ queryKey: keys.all });
+    },
   });
 };
 
 export const useDeactivateStaff = () => {
   const queryClient = useQueryClient();
-
   return useMutation({
-    mutationKey: ['deactivate_staff'],
     mutationFn: deactivateStaff,
     onSuccess() {
       queryClient.invalidateQueries({
-        queryKey: ['all_staffs'],
+        queryKey: keys.all,
       });
     },
   });
@@ -63,14 +75,47 @@ export const useDeactivateStaff = () => {
 
 export const useReactivateStaff = () => {
   const queryClient = useQueryClient();
-
   return useMutation({
-    mutationKey: ['reactivate_staff'],
     mutationFn: reactivateStaff,
     onSuccess() {
       queryClient.invalidateQueries({
-        queryKey: ['all_staffs'],
+        queryKey: keys.all,
       });
     },
   });
+};
+
+const teacherRoles = ROLES.filter((role) => role.includes('TEACHER')) as Role[];
+
+export const useGetTeachers = (
+  params?: Omit<GetAllStaffsRequestParams, 'role'>,
+) => {
+  const queries = useQueries({
+    queries: teacherRoles.map((role) => ({
+      queryKey: keys.role(role, params),
+      queryFn: () => getAllStaffs({ role, ...params }),
+    })),
+  });
+
+  const isLoading = queries.some((query) => query.isLoading);
+  const error = queries.find((query) => query.isError)?.error as
+    | { message?: string }
+    | undefined;
+
+  const allTeachers = useMemo(() => {
+    const merged = queries.flatMap((query, idx) => {
+      const role = teacherRoles[idx];
+      return (query.data?.data ?? [])
+        .filter((staff) => staff.role.includes('TEACHER'))
+        .map((staff) => ({ ...staff, sourceRole: role }));
+    });
+
+    const uniqueByStaffId = new Map<string, TeacherStaff>();
+    for (const teacher of merged) {
+      uniqueByStaffId.set(teacher.staffId, teacher);
+    }
+    return Array.from(uniqueByStaffId.values());
+  }, [queries]);
+
+  return { isLoading, error, allTeachers };
 };

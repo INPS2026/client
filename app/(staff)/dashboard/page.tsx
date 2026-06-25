@@ -34,7 +34,7 @@ import {
 } from 'recharts';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
-import { useAllStaffsQuery } from '@/services/api/admin/staffs/staff.hook';
+import { useGetAllStaffs } from '@/services/api/admin/staffs/staff.hook';
 import { useStudents } from '@/services/api/admin/students/students.hook';
 
 const PIE_COLORS = ['#2a9d8f', '#e9c46a', '#e76f51'];
@@ -50,7 +50,7 @@ export default function OverviewPage() {
   const feeBreakdown = getFeeBreakdown();
   const recentAnnouncements = announcements.slice(0, 3);
   const pendingStoreReqs = storeRequests.filter((r) => r.status === 'pending');
-  const { data: staffs } = useAllStaffsQuery();
+  const { data: staffs } = useGetAllStaffs();
   const { data: students } = useStudents();
   if (!user) return null;
 

@@ -18,6 +18,11 @@ export interface Staff {
   updatedAt: string;
 }
 
-export type GetAllStaffsResponse = ApiResponse<Omit<Staff, 'id'>[]>;
+export type TeacherStaff = GetAllStaffsResponse['data'][number] & {
+  id?: string;
+  sourceRole: Role;
+};
+
+export type GetAllStaffsResponse = ApiResponse<Staff[]>;
 export type CreateStaffResponse = ApiResponse<Staff>;
 export type GetAllStaffsRequestParams = Pick<Staff, 'role'>;

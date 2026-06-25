@@ -21,7 +21,7 @@ import { z } from 'zod';
 import { ROLES, TERM_ENUMS, type Role } from '@/lib/constants';
 import { roleColors, roleLabels } from '@/lib/auth-context';
 import { getAllStaffs } from '@/services/api/admin/staffs/staff.service';
-import { GetAllStaffsResponse } from '@/types/staff';
+import { GetAllStaffsResponse, TeacherStaff } from '@/types/staff';
 import {
   useAssignmentsByTeacherId,
   useCreateAssignment,
@@ -35,6 +35,7 @@ import {
   useCalendars,
   useSessions,
 } from '@/services/api/admin/config/config.hook';
+import { useGetTeachers } from '@/services/api/admin/staffs/staff.hook';
 
 const teacherRoles = ROLES.filter((role) => role.includes('TEACHER')) as Role[];
 
@@ -46,10 +47,6 @@ const formSchema = z.object({
 });
 
 type AssignmentFormValues = z.infer<typeof formSchema>;
-type TeacherStaff = GetAllStaffsResponse['data'][number] & {
-  id?: string;
-  sourceRole: Role;
-};
 
 const teacherIdentifier = (teacher: TeacherStaff) =>
   teacher.id ?? teacher.staffId;
@@ -60,32 +57,11 @@ export function TeacherAssignmentManagementTab() {
     null,
   );
 
-  const teacherQueries = useQueries({
-    queries: teacherRoles.map((role) => ({
-      queryKey: ['all_staffs', { role }],
-      queryFn: () => getAllStaffs({ role }),
-    })),
-  });
-
-  const isLoadingTeachers = teacherQueries.some((query) => query.isLoading);
-  const teacherError = teacherQueries.find((query) => query.isError)?.error as
-    | { message?: string }
-    | undefined;
-
-  const allTeachers = useMemo(() => {
-    const merged = teacherQueries.flatMap((query, idx) => {
-      const role = teacherRoles[idx];
-      return (query.data?.data ?? [])
-        .filter((staff) => staff.role.includes('TEACHER'))
-        .map((staff) => ({ ...staff, sourceRole: role }));
-    });
-
-    const uniqueByStaffId = new Map<string, TeacherStaff>();
-    for (const teacher of merged) {
-      uniqueByStaffId.set(teacher.staffId, teacher);
-    }
-    return Array.from(uniqueByStaffId.values());
-  }, [teacherQueries]);
+  const {
+    isLoading: isLoadingTeachers,
+    error: teacherError,
+    allTeachers,
+  } = useGetTeachers();
 
   const filteredTeachers = useMemo(() => {
     const q = search.trim().toLowerCase();

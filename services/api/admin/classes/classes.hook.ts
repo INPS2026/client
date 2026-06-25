@@ -27,6 +27,24 @@ export const useClasses = () =>
     queryFn: getClasses,
   });
 
+export const useActiveSections = () => {
+  const { data: classesData, isLoading } = useClasses();
+  const classes = classesData?.data ?? [];
+  const sections = classes.flatMap((klass) => {
+    const section = klass.sections.find(
+      (section) => section.status === 'ACTIVE',
+    );
+    if (section) {
+      return {
+        className: klass.name,
+        ...section,
+      };
+    }
+    return [];
+  });
+  return { data: sections, isLoading };
+};
+
 export const useClass = (id: string) =>
   useQuery({
     queryKey: keys.single(id),

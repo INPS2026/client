@@ -35,3 +35,12 @@ export type Level = (typeof LEVELS)[number];
 
 export const STATUSES = ['ACTIVE', 'INACTIVE'] as const;
 export type Status = (typeof STATUSES)[number];
+
+export const DAYS_OF_WEEK = [
+  'MONDAY',
+  'TUESDAY',
+  'WEDNESDAY',
+  'THURSDAY',
+  'FRIDAY',
+] as const;
+export type DayOfWeek = (typeof DAYS_OF_WEEK)[number];

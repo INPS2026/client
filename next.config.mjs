@@ -1,4 +1,7 @@
 /** @type {import('next').NextConfig} */
+
+import { env } from './config/env.ts';
+
 const nextConfig = {
   typescript: {
     ignoreBuildErrors: true,
@@ -10,7 +13,7 @@ const nextConfig = {
     return [
       {
         source: '/api/:path*',
-        destination: 'https://inps-backend.onrender.com/api/:path*', // Added /api/:path* at the end
+        destination: `${env.NEXT_PUBLIC_API_URL}/api/:path*`,
       },
     ];
   },
