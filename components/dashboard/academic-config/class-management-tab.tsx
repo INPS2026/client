@@ -13,7 +13,7 @@ import {
   useUpdateClass,
   useUpdateSection,
 } from '@/services/api/admin/classes/classes.hook';
-import { Class, Section } from '@/services/api/admin/classes/type';
+import { Class, Section } from '@/types/class';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -64,10 +64,12 @@ import {
   School,
   ChevronDown,
   ChevronRight,
+  Book,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { LEVELS } from '@/lib/constants';
+import Link from 'next/link';
 
 const CLASS_LEVELS = ['DAYCARE', 'NURSERY', 'PRIMARY'] as const;
 const CLASS_STATUSES = ['ACTIVE', 'INACTIVE'] as const;
@@ -619,6 +621,13 @@ export function ClassManagementTab() {
                             }}
                           >
                             <Plus className="w-3.5 h-3.5" /> Section
+                          </Button>
+                          <Button size="sm" variant="outline" asChild>
+                            <Link
+                              href={`/dashboard/academic-config/classes/curriculum/${item.id}`}
+                            >
+                              <Book className="w-3.5 h-3.5" /> Curriculum
+                            </Link>
                           </Button>
                           <Button
                             size="sm"

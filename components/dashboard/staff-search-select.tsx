@@ -166,7 +166,6 @@ export function StaffSearchSelect({
             spellCheck={false}
             name="staff-search-no-autofill"
             data-1p-ignore
-            data-lpignore="true"
             className="pl-9"
             onFocus={() => setIsOpen(true)}
             onChange={(e) => {

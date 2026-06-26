@@ -52,3 +52,4 @@ export type DeleteSubjectResponse = ApiResponse<null>;
 export type ToggleSubjectStatusResponse = ApiResponse<
   Pick<Subject, 'isActive'>
 >;
+export type AssignSubjectToClassResponse = ApiResponse<any>;

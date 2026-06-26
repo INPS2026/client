@@ -37,6 +37,7 @@ import {
   UpdateTermPayload,
 } from '../../../../types/school-config';
 import { TermEnum } from '@/lib/constants';
+import { useMemo } from 'react';
 
 const keys = {
   sessions: ['academic_config', 'sessions'] as const,
@@ -89,6 +90,22 @@ export const useSetActiveSession = () => {
     mutationFn: (id: string) => setActiveSession(id),
     onSuccess: () => invalidateAcademicConfig(qc),
   });
+};
+
+export const useTerms = () => {
+  const { data: sessionData, isFetching } = useSessions();
+  const sessions = sessionData?.data ?? [];
+
+  const terms = useMemo(() => {
+    return sessions.flatMap((session) =>
+      session.terms.map((term) => ({ session: session.session, ...term })),
+    );
+  }, [sessions]);
+
+  return {
+    data: terms,
+    isFetching,
+  };
 };
 
 export const useCreateTerm = () => {
